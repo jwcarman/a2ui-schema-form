@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "types": ["node"],
+    "paths": { "@jwcarman/a2ui-surface-schema": ["../a2ui-surface-schema/src/index.ts"] }
+  },
+  "include": ["src", "test"]
+}
