@@ -35,9 +35,8 @@ export function renderForm(request: FormRequest, binding: Binding): RenderedForm
   };
   const renderNode = (node: FormNode): string => {
     if (node.kind !== "section" && node.kind !== "locked") {
-      const value = readPointer(request.values, node.pointer);
       const encoding = binding.encoding?.(node);
-      const held = encoding ? encoding.encode(value) : value;
+      const held = encoding ? encoding.encode(node.value) : node.value;
       if (held !== undefined) writePointer(payload, node.pointer, held);
     }
     const render = binding.nodes[node.kind] as (node: FormNode, ctx: BindingContext) => string;

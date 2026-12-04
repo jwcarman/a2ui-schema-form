@@ -142,6 +142,10 @@ function fieldChecks(node: FieldNode, ctx: BindingContext): Check[] {
     if (typeof schema.pattern === "string") call("regex", { pattern: schema.pattern }, `${node.label} isn't in the expected format.`);
     if (node.kind === "text" && node.variant === "email") call("email", {}, `${node.label} must be an email address.`);
   }
+  if (node.kind === "number" && slider(node)) {
+    // A Slider's own min and max bound the handle; the check states them as the schema's bounds.
+    call("numeric", { min: schema.minimum, max: schema.maximum }, `${node.label} must be ${String(schema.minimum)} to ${String(schema.maximum)}.`);
+  }
   if (node.kind === "number" && !slider(node)) {
     const pattern = node.integer ? INTEGER_PATTERN : NUMBER_PATTERN;
     call("regex", { pattern }, `${node.label} must be ${node.integer ? "a whole number" : "a number"}.`);
@@ -171,6 +175,7 @@ function lengthMessage(label: string, length: { min?: number; max?: number }): s
 function withCaption(node: FieldNode, ctx: BindingContext, id: string): string {
   const parts: string[] = [];
   if (node.meta.source === "inferred") parts.push("Agent's guess");
+  if (node.defaulted) parts.push("Default");
   if (node.meta.source === "inferred" && (node.meta.confidence ?? 1) < 0.6) parts.push("please check");
   if (node.meta.note !== undefined) parts.push(node.meta.note);
   if (parts.length === 0) return id;

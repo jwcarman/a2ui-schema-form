@@ -80,7 +80,11 @@ class Walker {
       return { kind: "section", pointer, label, children: this.object(schema, value, pointer) };
     }
     const meta = this.meta[pointer] ?? {};
+    const defaulted = value === undefined && schema.default !== undefined;
+    const initial = defaulted ? schema.default : value;
     const base = {
+      value: initial,
+      defaulted,
       pointer,
       label,
       required,
@@ -90,14 +94,15 @@ class Walker {
       ...(typeof schema.description === "string" ? { description: schema.description } : {}),
       ...(typeof schema["x-ui-help"] === "string" ? { help: schema["x-ui-help"] } : {}),
     };
-    this.count(value, meta);
-    if (meta.locked === true || schema.readOnly === true) return { ...base, kind: "locked", value };
+    this.count(initial, meta, defaulted);
+    if (meta.locked === true || schema.readOnly === true) return { ...base, kind: "locked" };
     return { ...base, ...leaf(schema) } as FieldNode;
   }
 
-  private count(value: unknown, meta: ValueMeta): void {
+  private count(value: unknown, meta: ValueMeta, defaulted: boolean): void {
     if (isEmpty(value) || meta.source === "missing") this.status.missing++;
-    else if (meta.source === "inferred" || (meta.confidence ?? 1) < this.lowConfidence) this.status.toCheck++;
+    // A default is nobody's answer yet, so the user should look at it.
+    else if (defaulted || meta.source === "inferred" || (meta.confidence ?? 1) < this.lowConfidence) this.status.toCheck++;
     else this.status.confirmed++;
   }
 }

@@ -74,6 +74,10 @@ interface FieldBase {
   meta: ValueMeta;
   /** The field's own (dereferenced) schema, for constraints. */
   schema: JsonSchema;
+  /** What the form starts with: the agent's value, else the schema's `default`. */
+  value: unknown;
+  /** The value came from the schema's `default`, not from the agent. */
+  defaulted: boolean;
 }
 
 /** The neutral form tree: schema concepts, no catalog. A binding turns each node into components. */
@@ -83,7 +87,7 @@ export type FieldNode =
   | (FieldBase & { kind: "number"; integer: boolean })
   | (FieldBase & { kind: "toggle" })
   | (FieldBase & { kind: "choice"; options: ChoiceOption[]; multiple: boolean })
-  | (FieldBase & { kind: "locked"; value: unknown });
+  | (FieldBase & { kind: "locked" });
 
 export interface SectionNode {
   kind: "section";

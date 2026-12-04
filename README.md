@@ -20,6 +20,14 @@ if (result.action === "accept") {
 }
 ```
 
+## What it renders
+
+Everything MCP 2026-07-28 form-mode elicitation allows, proven field by field in `test/elicitation.test.ts`:
+strings (`minLength`, `maxLength`, formats `email`, `uri`, `date`, `date-time`), numbers and integers (`minimum`,
+`maximum`), booleans, single-select (`enum`, or `oneOf` of `const` + `title`), multi-select (array of `enum` or
+`anyOf` of `const` + `title`, with `minItems`/`maxItems`), and `default` on all of them. Defaults are prefilled and
+counted as "to check". Beyond MCP: nested objects, `pattern`, local `$ref`s and the `x-ui-` hints.
+
 ## Pieces
 
 | Piece | What it does |

@@ -40,18 +40,15 @@ export function acceptSubmission(request: AcceptRequest): AcceptResult {
   const { schema } = checkElicitationSchema(request.form.schema);
   const tree = buildFormTree({ ...request.form, schema });
   const content = decodePayload(tree, request.binding, request.submitted);
-  const original = request.form.values;
   for (const field of fields(tree.fields)) {
-    if (field.kind !== "locked") continue;
-    const value = readPointer(original, field.pointer);
-    if (value !== undefined) writePointer(content, field.pointer, value);
+    if (field.kind === "locked" && field.value !== undefined) writePointer(content, field.pointer, field.value);
   }
   const validate = ajv.compile(schema);
   if (!validate(content)) {
     return { action: "invalid", errors: (validate.errors ?? []).map(toError) };
   }
   const changed = fields(tree.fields)
-    .filter((field) => !sameValue(readPointer(original, field.pointer), readPointer(content, field.pointer)))
+    .filter((field) => !sameValue(field.value, readPointer(content, field.pointer)))
     .map((field) => field.pointer);
   return { action: "accept", content, changed, token: confirmationToken(request.secret, request.actionId, content) };
 }
