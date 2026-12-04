@@ -43,6 +43,7 @@ export const basicBinding: Binding = {
             label: node.label,
             min: node.schema.minimum,
             max: node.schema.maximum,
+            ...sliderSteps(node),
             value: bound(ctx, node),
           })
         : field(node, ctx, { component: "TextField", label: node.label, value: bound(ctx, node), variant: "number" }),
@@ -119,6 +120,18 @@ const ONE_AS_LIST: Encoding = {
   decode: (value) => (Array.isArray(value) && typeof value[0] === "string" ? value[0] : undefined),
   schema: { type: "array", items: { type: "string" } },
 };
+
+/**
+ * The Slider's `steps` (how many divisions it snaps to), so an integer moves by whole numbers and a `multipleOf` by
+ * its multiple. Without it the slider is continuous.
+ */
+function sliderSteps(node: FieldNode): { steps?: number } {
+  const { minimum, maximum, multipleOf } = node.schema as { minimum: number; maximum: number; multipleOf?: unknown };
+  const unit = typeof multipleOf === "number" && multipleOf > 0 ? multipleOf : node.kind === "number" && node.integer ? 1 : undefined;
+  if (unit === undefined) return {};
+  const steps = Math.round((maximum - minimum) / unit);
+  return steps >= 1 ? { steps } : {};
+}
 
 function slider(node: FieldNode): boolean {
   return typeof node.schema.minimum === "number" && typeof node.schema.maximum === "number";

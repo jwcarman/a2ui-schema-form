@@ -84,3 +84,19 @@ describe("renderForm with the basic catalog", () => {
     );
   });
 });
+
+describe("the basic binding's Slider", () => {
+  const slider = (property: Record<string, unknown>) =>
+    renderForm({ schema: { type: "object", properties: { n: property } }, values: {}, summary: "s" }, basicBinding).components.find(
+      (component) => component.id === "n",
+    );
+
+  it("snaps an integer to whole numbers, and a multipleOf to its multiple", () => {
+    expect(slider({ type: "integer", minimum: 1, maximum: 6 })).toMatchObject({ component: "Slider", min: 1, max: 6, steps: 5 });
+    expect(slider({ type: "number", minimum: 0, maximum: 100, multipleOf: 25 })).toMatchObject({ steps: 4 });
+  });
+
+  it("stays continuous for a plain number", () => {
+    expect(slider({ type: "number", minimum: 0, maximum: 1 })).not.toHaveProperty("steps");
+  });
+});
