@@ -1,0 +1,22 @@
+{
+  "name": "a2ui-schema-form-demo",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": {
+    "@a2ui/markdown-it": "^0.2.5",
+    "@a2ui/react": "^0.17.0",
+    "@a2ui/web_core": "^0.17.0",
+    "@chakra-ui/react": "^3.38.0",
+    "@emotion/react": "^11.14.0",
+    "@jwcarman/a2ui-chakra": "0.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  }
+}

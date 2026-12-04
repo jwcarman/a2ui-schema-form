@@ -63,6 +63,13 @@ Arrays of objects, `x-ui-sensitive` handling beyond the obscured TextField, `edi
 the form is open, the MCP fallback (`InputRequiredResult` with the token in `requestState`), one-time token use,
 and a Chakra binding.
 
+## Demo
+
+`cd demo && npm install && npm run dev`, then open http://localhost:5173. The claim form is rendered by
+[a2ui-chakra](https://github.com/jwcarman/a2ui-chakra)'s basic catalog. Submitting it sends the accept event to a
+small host (Vite middleware) that validates the payload and mints the token. "Agent submits approved payload" runs
+the tool. "Agent tries a different date" is refused, because the token doesn't match.
+
 ## Development
 
 `npm test`, `npm run test:coverage`, `npm run typecheck`. Until a2ui-surface-schema is on npm, the round-trip test

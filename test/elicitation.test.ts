@@ -76,6 +76,9 @@ describe("MCP form-mode elicitation schemas", () => {
     expect(dataModel.payload).toEqual({
       name: "Ada",
       email: "user@example.com",
+      website: "",
+      birthday: "",
+      meeting: "",
       score: 50,
       age: "",
       subscribe: false,

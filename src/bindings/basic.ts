@@ -12,7 +12,7 @@ import {
 } from "../binding.js";
 import type { FieldNode, FormTree } from "../types.js";
 
-export const BASIC_CATALOG_ID = "https://a2ui.org/specification/v1_0/basic_catalog.json";
+export const BASIC_CATALOG_ID = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json";
 
 type Check = { condition: Record<string, unknown>; message: string };
 
@@ -90,18 +90,28 @@ export const basicBinding: Binding = {
         }),
       ],
     });
-    return ctx.add({ id: "form", component: "Column", children: [title, summary, status, ...fieldIds, actions] });
+    return ctx.add({ id: "root", component: "Column", children: [title, summary, status, ...fieldIds, actions] });
   },
   encoding: (node) => {
     if (node.kind === "number" && !slider(node)) return NUMBER_AS_STRING;
     if (node.kind === "choice" && !node.multiple) return ONE_AS_LIST;
+    if (node.kind === "text" || node.kind === "date") return EMPTY_AS_MISSING;
     return undefined;
   },
 };
 
 const NUMBER_AS_STRING: Encoding = {
   encode: (value) => (typeof value === "number" ? String(value) : ""),
-  decode: (value) => (typeof value === "string" && value.trim() !== "" ? Number(value) : undefined),
+  // Some renderers (a2ui-chakra's NumberInput) write a number even though the basic catalog declares a string.
+  decode: (value) => (typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : undefined),
+  schema: { type: "string" },
+};
+
+// Text inputs start as "" (the basic catalog asks DateTimeInput for that), so an empty optional field passes its
+// length and regex checks; "" comes back as "not given".
+const EMPTY_AS_MISSING: Encoding = {
+  encode: (value) => (typeof value === "string" ? value : ""),
+  decode: (value) => (typeof value === "string" && value !== "" ? value : undefined),
   schema: { type: "string" },
 };
 

@@ -41,8 +41,8 @@ describe("acceptSubmission", () => {
     expect(result).toEqual({
       action: "invalid",
       errors: [
+        { pointer: "/description", message: "must have required property 'description'" },
         { pointer: "/lossDate", message: 'must match format "date"' },
-        { pointer: "/description", message: "must NOT have fewer than 20 characters" },
         { pointer: "/vehicles", message: "must be >= 1" },
       ],
     });

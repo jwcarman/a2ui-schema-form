@@ -44,7 +44,7 @@ describe("renderForm with the basic catalog", () => {
   });
 
   it("puts the root first and leaves locked values out of the data model", () => {
-    expect(form.components[0]?.id).toBe("form");
+    expect(form.components[0]?.id).toBe("root");
     expect(form.dataModel.payload).not.toHaveProperty("policyNumber");
     expect(form.components.find((component) => component.id === "policyNumber__value")).toMatchObject({
       text: "Policy number: AU-12345678",
@@ -55,6 +55,7 @@ describe("renderForm with the basic catalog", () => {
     expect(form.dataModel.payload).toEqual({
       lossDate: "2026-12-01",
       lossType: ["collision"],
+      location: { street: "", city: "", state: "" },
       description: claimValues.description,
       injuries: false,
       vehicles: "",
