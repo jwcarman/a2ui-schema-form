@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 ### Added
 
 - **`renderForm(request, binding)`** renders a JSON Schema (an MCP tool's `inputSchema`) plus the agent's `values`
