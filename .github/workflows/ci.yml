@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      # The round-trip test reads a2ui-surface-schema's source from a sibling checkout until it is on npm.
+      - run: git clone --depth 1 https://github.com/jwcarman/a2ui-surface-schema ../a2ui-surface-schema
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
