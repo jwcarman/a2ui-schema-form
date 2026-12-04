@@ -35,7 +35,9 @@ export function roundTrip(
     if (field.kind === "locked") continue;
     const surface = schemaAt(held, field.pointer);
     const expected = binding.encoding?.(field)?.schema ?? { type: field.schema.type };
-    if (surface?.type !== expected.type) mismatches.push(`${field.pointer}: ${String(surface?.type)} != ${String(expected.type)}`);
+    // A catalog number (the Slider's value) can't say "integer": the host checks it.
+    if (expected.type === "integer" && surface?.type === "number") clientCannotCheck.push(`${field.pointer} integer`);
+    else if (surface?.type !== expected.type) mismatches.push(`${field.pointer}: ${String(surface?.type)} != ${String(expected.type)}`);
     for (const keyword of CONSTRAINTS) {
       if (surface?.[keyword] !== undefined && surface[keyword] !== field.schema[keyword] && keyword !== "pattern") {
         invented.push(`${field.pointer} ${keyword}`);

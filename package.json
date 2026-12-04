@@ -4,22 +4,43 @@
   "description": "Render a JSON Schema as an A2UI confirmation form, and check what comes back.",
   "license": "Apache-2.0",
   "type": "module",
-  "engines": { "node": ">=22" },
-  "files": ["dist", "README.md", "LICENSE"],
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "import": "./dist/mcp.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:deep": "PROPERTY_RUNS=20 vitest run test/generated"
   },
   "dependencies": {
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1"
   },
   "devDependencies": {
+    "@a2ui/web_core": "^0.17.0",
+    "@jwcarman/a2ui-surface-schema": "^0.1.0",
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^5.1.2",
+    "fast-check": "^4.11.0",
+    "markdown-it": "^14.3.3",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

@@ -1,8 +1,10 @@
 // A binding for the a2ui-chakra catalog (github.com/jwcarman/a2ui-chakra). Its inputs hold the payload's own types
 // (NumberInput a number, RadioGroup and Select one string), so the only encodings left are for "not given": "" for
 // text and single choices, null for a number box. Provenance goes in each input's description, under the field.
+import { plainText } from "./plainText.js";
 import { ACCEPT_EVENT, CANCEL_EVENT, DECLINE_EVENT, PAYLOAD_PATH, type Binding, type BindingContext, type Encoding } from "../binding.js";
 import type { FieldNode, FormTree } from "../types.js";
+import { EMPTY_LIST_AS_MISSING, LIST, UNSET_AS_FALSE } from "./basic.js";
 import { constraintChecks } from "./checks.js";
 
 /** Up to this many options show as a RadioGroup, more as a Select (the catalog's own guidance). */
@@ -57,7 +59,7 @@ export function chakraBinding(catalogId: string): Binding {
     },
     frame: (tree, fieldIds, ctx) => {
       const title = ctx.add({ id: "form__title", component: "Heading", level: 2, text: tree.title });
-      const summary = ctx.add({ id: "form__summary", component: "Text", text: tree.summary });
+      const summary = ctx.add({ id: "form__summary", component: "Text", text: plainText(tree.summary) });
       const status = ctx.add({ id: "form__status", component: "Row", gap: "sm", children: statusBadges(tree, ctx) });
       const actions = ctx.add({
         id: "form__actions",
@@ -76,6 +78,8 @@ export function chakraBinding(catalogId: string): Binding {
     },
     encoding: (node) => {
       if (node.kind === "number") return NULL_AS_MISSING;
+      if (node.kind === "toggle") return UNSET_AS_FALSE;
+      if (node.kind === "choice" && node.multiple) return node.required ? LIST : EMPTY_LIST_AS_MISSING;
       if (node.kind === "text" || node.kind === "date" || (node.kind === "choice" && !node.multiple)) return EMPTY_AS_MISSING;
       return undefined;
     },

@@ -10,8 +10,7 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "declaration": true,
-    "types": ["node"],
-    "paths": { "@jwcarman/a2ui-surface-schema": ["../a2ui-surface-schema/src/index.ts"] }
+    "types": ["node"]
   },
   "include": ["src", "test"]
 }

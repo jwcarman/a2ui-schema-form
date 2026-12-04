@@ -11,6 +11,7 @@ const KEYWORDS = new Set([
   "minItems",
   "maxItems",
   "enum",
+  "enumNames",
   "const",
   "oneOf",
   "anyOf",
@@ -146,6 +147,17 @@ class Checker {
     }
     if (schema.enum !== undefined && !(Array.isArray(schema.enum) && schema.enum.every((v) => typeof v === "string"))) {
       this.report("unsupportedChoice", `${at}/enum`, "An enum's values must be strings.");
+    }
+    if (
+      schema.enumNames !== undefined &&
+      !(
+        Array.isArray(schema.enumNames) &&
+        Array.isArray(schema.enum) &&
+        schema.enumNames.length === schema.enum.length &&
+        schema.enumNames.every((v) => typeof v === "string")
+      )
+    ) {
+      this.report("unsupportedChoice", `${at}/enumNames`, "enumNames must be strings, one label for each enum value.");
     }
     if (schema.oneOf !== undefined && !isTitledConsts(schema.oneOf)) {
       this.report("unsupportedChoice", `${at}/oneOf`, "oneOf is only a list of labelled options: { const, title }.");

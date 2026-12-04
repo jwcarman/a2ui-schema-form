@@ -1,0 +1,101 @@
+site_name: a2ui-schema-form
+site_description: Render a JSON Schema as an A2UI confirmation form, and check what comes back.
+site_url: https://jwcarman.github.io/a2ui-schema-form/
+repo_url: https://github.com/jwcarman/a2ui-schema-form
+repo_name: jwcarman/a2ui-schema-form
+edit_uri: edit/main/docs/
+
+docs_dir: docs
+
+validation:
+  anchors: warn
+  links:
+    absolute_links: warn
+    # The live demo is copied into site/demo/ after the MkDocs build, so MkDocs can't see it.
+    unrecognized_links: info
+
+exclude_docs: |
+  /requirements.*
+
+theme:
+  name: material
+  logo: assets/favicon.svg
+  favicon: assets/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  font:
+    text: Source Sans 3
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+# Declaring plugins replaces MkDocs' default list, so search is named here too.
+plugins:
+  - search
+  # https://llmstxt.org: an index of the docs for coding agents at /llms.txt, every page in
+  # one file at /llms-full.txt, and a Markdown copy of each page beside its HTML.
+  - llmstxt:
+      full_output: llms-full.txt
+      markdown_description: |
+        a2ui-schema-form is a TypeScript library (npm @jwcarman/a2ui-schema-form) that renders a JSON
+        Schema (an MCP tool's inputSchema, or an elicitation's requestedSchema) as an A2UI v1.0 form,
+        picking every component from a catalog through a binding (basicBinding for the v1.0 basic
+        catalog, chakraBinding for an a2ui-chakra catalog). The host re-validates what comes back with
+        Ajv and, for a tool confirmation, mints an HMAC token binding execution to the approved payload.
+        The /mcp entry adapts MCP 2026-07-28 form-mode elicitation.
+      sections:
+        Start here:
+          - index.md: what the library does, the two flows, the live demo
+          - guides/getting-started.md: render a form, accept it, verify the token
+          - guides/mcp-elicitation.md: elicitationForm and elicitationResult
+        Guides:
+          - guides/bindings.md: basic vs Chakra bindings, encodings, writing a binding
+          - guides/host-checks.md: what the client can't check and the host must
+          - guides/testing.md: round-trip, generated tests, findings, the real-agent trial
+        Reference:
+          - reference/api.md: every export
+
+extra_css:
+  - stylesheets/jwcarman.css
+  - stylesheets/schema-form.css
+
+nav:
+  - Home: index.md
+  - Guides:
+      - Getting Started: guides/getting-started.md
+      - MCP Elicitation: guides/mcp-elicitation.md
+      - Bindings: guides/bindings.md
+      - What the Host Checks: guides/host-checks.md
+      - Testing: guides/testing.md
+  - Reference:
+      - API: reference/api.md

@@ -3,3 +3,8 @@ dist/
 coverage/
 reports/
 .stryker-tmp/
+test-results/
+playwright-report/
+demo/dist-pages/
+site/
+demo/trial/results-dry.json

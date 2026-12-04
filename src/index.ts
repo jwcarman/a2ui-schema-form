@@ -1,7 +1,7 @@
 export { checkElicitationSchema } from "./checkSchema.js";
 export { buildFormTree } from "./formTree.js";
 export { renderForm, decodePayload } from "./render.js";
-export { acceptSubmission, confirmationToken, verifyConfirmation, canonicalJson } from "./confirm.js";
+export { acceptSubmission, checkSubmission, confirmationToken, verifyConfirmation, canonicalJson } from "./confirm.js";
 export { ACCEPT_EVENT, DECLINE_EVENT, CANCEL_EVENT, PAYLOAD_PATH } from "./binding.js";
 export { basicBinding, BASIC_CATALOG_ID } from "./bindings/basic.js";
 export { chakraBinding } from "./bindings/chakra.js";
@@ -10,5 +10,5 @@ export type { Binding, BindingContext, Encoding, SurfaceComponent } from "./bind
 export type { CheckOptions, CheckedSchema } from "./checkSchema.js";
 export type { FormRequest } from "./formTree.js";
 export type { RenderedForm } from "./render.js";
-export type { AcceptRequest, AcceptResult } from "./confirm.js";
+export type { AcceptRequest, AcceptResult, SubmissionRequest, SubmissionResult, SubmissionErrors } from "./confirm.js";
 export type * from "./types.js";

@@ -1,56 +1,98 @@
 // The host's side: check what the user approved, then mint a token that binds execution to exactly that payload.
 // Approval is enforced, not cosmetic: the target action runs only with a payload whose token verifies.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
+import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import type { Binding } from "./binding.js";
 import { checkElicitationSchema } from "./checkSchema.js";
 import { buildFormTree, type FormRequest } from "./formTree.js";
 import { decodePayload, fields, readPointer, writePointer } from "./render.js";
 
-export interface AcceptRequest {
+export interface SubmissionRequest {
   /** What the form was rendered from. The host keeps it; it is never taken back from the client. */
   form: FormRequest;
   binding: Binding;
-  /** The tool or API the payload is for: `claims.create_fnol`. Part of what the token binds. */
-  actionId: string;
   /** The accept event's `payload` context value, as the renderer sent it. */
   submitted: unknown;
+}
+
+export interface AcceptRequest extends SubmissionRequest {
+  /** The tool or API the payload is for: `claims.create_fnol`. Part of what the token binds. */
+  actionId: string;
   /** The host's signing secret. */
   secret: string | Buffer;
 }
 
-export type AcceptResult =
+export interface SubmissionErrors {
+  action: "invalid";
+  errors: Array<{ pointer: string; message: string }>;
+}
+
+export type SubmissionResult =
   | {
       action: "accept";
       /** The validated payload: locked values from the original, everything else as the user left it. */
       content: Record<string, unknown>;
       /** Pointers to the values the user changed. */
       changed: string[];
+    }
+  | SubmissionErrors;
+
+export type AcceptResult =
+  | {
+      action: "accept";
+      content: Record<string, unknown>;
+      changed: string[];
       /** Binds execution to `content`; check it with verifyConfirmation. */
       token: string;
     }
-  | { action: "invalid"; errors: Array<{ pointer: string; message: string }> };
+  | SubmissionErrors;
 
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 (addFormats as unknown as (ajv: Ajv2020) => void)(ajv);
 
 /** Decodes and re-validates an accept event against the registered schema, and mints the confirmation token. */
 export function acceptSubmission(request: AcceptRequest): AcceptResult {
+  const result = checkSubmission(request);
+  if (result.action === "invalid") return result;
+  return { ...result, token: confirmationToken(request.secret, request.actionId, result.content) };
+}
+
+/**
+ * Decodes and re-validates an accept event against the registered schema, without a token: for a flow where the
+ * agent never holds the values between approval and use, such as MCP elicitation.
+ */
+export function checkSubmission(request: SubmissionRequest): SubmissionResult {
   const { schema } = checkElicitationSchema(request.form.schema);
   const tree = buildFormTree({ ...request.form, schema });
   const content = decodePayload(tree, request.binding, request.submitted);
   for (const field of fields(tree.fields)) {
     if (field.kind === "locked" && field.value !== undefined) writePointer(content, field.pointer, field.value);
   }
-  const validate = ajv.compile(schema);
+  const validate = compiled(schema);
   if (!validate(content)) {
     return { action: "invalid", errors: (validate.errors ?? []).map(toError) };
   }
   const changed = fields(tree.fields)
     .filter((field) => !sameValue(field.value, readPointer(content, field.pointer)))
     .map((field) => field.pointer);
-  return { action: "accept", content, changed, token: confirmationToken(request.secret, request.actionId, content) };
+  return { action: "accept", content, changed };
+}
+
+/** Compiling a schema costs far more than validating with it, so the last few are kept, keyed by their JSON. */
+const COMPILED_LIMIT = 64;
+const compiledSchemas = new Map<string, ValidateFunction>();
+
+function compiled(schema: object): ValidateFunction {
+  const key = canonicalJson(schema);
+  let validate = compiledSchemas.get(key);
+  if (validate === undefined) {
+    validate = ajv.compile(schema);
+    if (compiledSchemas.size >= COMPILED_LIMIT) compiledSchemas.delete(compiledSchemas.keys().next().value as string);
+  }
+  compiledSchemas.delete(key);
+  compiledSchemas.set(key, validate);
+  return validate;
 }
 
 /** HMAC-SHA256 over the action id and the canonical JSON of the payload, base64url. */
@@ -60,8 +102,9 @@ export function confirmationToken(secret: string | Buffer, actionId: string, pay
 
 /** True only when the token was minted for exactly this action and payload. */
 export function verifyConfirmation(secret: string | Buffer, token: string, actionId: string, payload: unknown): boolean {
-  const expected = Buffer.from(confirmationToken(secret, actionId, payload));
-  const given = Buffer.from(token);
+  // Bytes from TextEncoder, not Buffer: only node:crypto is needed, so a host can supply it outside Node.
+  const expected = new TextEncoder().encode(confirmationToken(secret, actionId, payload));
+  const given = new TextEncoder().encode(token);
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
 

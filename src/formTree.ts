@@ -18,6 +18,8 @@ export interface FormRequest {
   /** The payload so far; partial is fine. */
   values: Record<string, unknown>;
   meta?: Meta;
+  /** The form's heading. Defaults to the schema's title, then "Please confirm". */
+  title?: string;
   /** One or two sentences shown above the form: what happens on approve. */
   summary: string;
   /** Defaults to "Approve". */
@@ -34,7 +36,7 @@ export function buildFormTree(request: FormRequest): FormTree {
   const walker = new Walker(request.meta ?? {}, request.lowConfidence ?? 0.6, status);
   const fields = walker.object(request.schema, request.values, "");
   return {
-    title: typeof request.schema.title === "string" ? request.schema.title : "Please confirm",
+    title: request.title ?? (typeof request.schema.title === "string" ? request.schema.title : "Please confirm"),
     summary: request.summary,
     approveLabel: request.approveLabel ?? "Approve",
     status,
@@ -126,7 +128,9 @@ function leaf(schema: JsonSchema): { kind: FieldNode["kind"] } & Record<string, 
 function options(schema: JsonSchema): ChoiceOption[] {
   const titled = (schema.oneOf ?? schema.anyOf) as Array<{ const: string; title?: string }> | undefined;
   if (titled !== undefined) return titled.map((option) => ({ value: option.const, label: option.title ?? option.const }));
-  return ((schema.enum ?? []) as string[]).map((value) => ({ value, label: value }));
+  // enumNames: the legacy (pre-2025-11-25) way to label enum values, still sent by servers.
+  const names = Array.isArray(schema.enumNames) ? (schema.enumNames as string[]) : [];
+  return ((schema.enum ?? []) as string[]).map((value, index) => ({ value, label: names[index] ?? value }));
 }
 
 function fieldOrder(schema: JsonSchema, properties: Record<string, JsonSchema>): string[] {

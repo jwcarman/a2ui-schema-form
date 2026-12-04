@@ -1,6 +1,7 @@
 // The reference binding, for the A2UI v1.0 basic catalog. The basic catalog has no number input that holds a number
 // (TextField's "number" variant holds a string) and its ChoicePicker always holds a list, so those two fields are
 // encoded in the data model; decodePayload undoes it.
+import { plainText } from "./plainText.js";
 import {
   ACCEPT_EVENT,
   CANCEL_EVENT,
@@ -15,8 +16,6 @@ import { constraintChecks, type Check } from "./checks.js";
 
 export const BASIC_CATALOG_ID = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json";
 
-const INTEGER_PATTERN = "^-?[0-9]+$";
-const NUMBER_PATTERN = "^-?[0-9]+(\\.[0-9]+)?$";
 
 export const basicBinding: Binding = {
   catalogId: BASIC_CATALOG_ID,
@@ -61,21 +60,21 @@ export const basicBinding: Binding = {
       const text = ctx.add({
         id: ctx.id(node.pointer, "value"),
         component: "Text",
-        text: `${node.label}: ${display(node.value)}`,
+        text: plainText(`${node.label}: ${display(node.value)}`),
       });
       const row = ctx.add({ id: ctx.id(node.pointer), component: "Row", align: "center", children: [icon, text] });
       return withCaption(node, ctx, row);
     },
     section: (node, ctx) => {
-      const heading = ctx.add({ id: ctx.id(node.pointer, "heading"), component: "Text", text: `**${node.label}**` });
+      const heading = ctx.add({ id: ctx.id(node.pointer, "heading"), component: "Text", text: `**${plainText(node.label)}**` });
       const children = node.children.map((child) => ctx.render(child));
       const column = ctx.add({ id: ctx.id(node.pointer, "fields"), component: "Column", children: [heading, ...children] });
       return ctx.add({ id: ctx.id(node.pointer), component: "Card", child: column });
     },
   },
   frame: (tree, fieldIds, ctx) => {
-    const title = ctx.add({ id: "form__title", component: "Text", text: `## ${tree.title}` });
-    const summary = ctx.add({ id: "form__summary", component: "Text", text: tree.summary });
+    const title = ctx.add({ id: "form__title", component: "Text", text: `## ${plainText(tree.title)}` });
+    const summary = ctx.add({ id: "form__summary", component: "Text", text: plainText(tree.summary) });
     const status = ctx.add({ id: "form__status", component: "Text", variant: "caption", text: statusLine(tree) });
     const actions = ctx.add({
       id: "form__actions",
@@ -96,6 +95,8 @@ export const basicBinding: Binding = {
     if (node.kind === "number" && !slider(node)) return NUMBER_AS_STRING;
     if (node.kind === "choice" && !node.multiple) return ONE_AS_LIST;
     if (node.kind === "text" || node.kind === "date") return EMPTY_AS_MISSING;
+    if (node.kind === "toggle") return UNSET_AS_FALSE;
+    if (node.kind === "choice") return node.required ? LIST : EMPTY_LIST_AS_MISSING;
     return undefined;
   },
 };
@@ -115,6 +116,27 @@ const EMPTY_AS_MISSING: Encoding = {
   schema: { type: "string" },
 };
 
+/** A checkbox can't show "not answered": unticked is false, and that is what it sends. */
+export const UNSET_AS_FALSE: Encoding = {
+  encode: (value) => value === true,
+  decode: (value) => value === true,
+  schema: { type: "boolean" },
+};
+
+/** A required multi-select always sends its list: an empty one is an answer (minItems decides if it's enough). */
+export const LIST: Encoding = {
+  encode: (value) => (Array.isArray(value) ? value : []),
+  decode: (value) => (Array.isArray(value) ? value : []),
+  schema: { type: "array", items: { type: "string" } },
+};
+
+/** An optional multi-select left empty is "not given", so its minItems doesn't apply. */
+export const EMPTY_LIST_AS_MISSING: Encoding = {
+  encode: (value) => (Array.isArray(value) ? value : []),
+  decode: (value) => (Array.isArray(value) && value.length > 0 ? value : undefined),
+  schema: { type: "array", items: { type: "string" } },
+};
+
 const ONE_AS_LIST: Encoding = {
   encode: (value) => (typeof value === "string" ? [value] : []),
   decode: (value) => (Array.isArray(value) && typeof value[0] === "string" ? value[0] : undefined),
@@ -126,15 +148,27 @@ const ONE_AS_LIST: Encoding = {
  * its multiple. Without it the slider is continuous.
  */
 function sliderSteps(node: FieldNode): { steps?: number } {
-  const { minimum, maximum, multipleOf } = node.schema as { minimum: number; maximum: number; multipleOf?: unknown };
-  const unit = typeof multipleOf === "number" && multipleOf > 0 ? multipleOf : node.kind === "number" && node.integer ? 1 : undefined;
-  if (unit === undefined) return {};
-  const steps = Math.round((maximum - minimum) / unit);
-  return steps >= 1 ? { steps } : {};
+  const { minimum, maximum } = node.schema as { minimum: number; maximum: number };
+  const unit = sliderUnit(node);
+  return unit === undefined ? {} : { steps: Math.round((maximum - minimum) / unit) };
 }
 
+/** What a slider's value must be a multiple of: `multipleOf`, or 1 for an integer; undefined when any number goes. */
+function sliderUnit(node: FieldNode): number | undefined {
+  const { multipleOf } = node.schema;
+  if (typeof multipleOf === "number" && multipleOf > 0) return multipleOf;
+  return node.kind === "number" && node.integer ? 1 : undefined;
+}
+
+/**
+ * A number with both bounds is a slider, when the slider can land only on allowed values: the range isn't empty, and
+ * for an integer or a `multipleOf` both ends are multiples of the unit, so every step is too. Otherwise a text box.
+ */
 function slider(node: FieldNode): boolean {
-  return typeof node.schema.minimum === "number" && typeof node.schema.maximum === "number";
+  const { minimum, maximum } = node.schema;
+  if (typeof minimum !== "number" || typeof maximum !== "number" || maximum <= minimum) return false;
+  const unit = sliderUnit(node);
+  return unit === undefined || (Number.isInteger(minimum / unit) && Number.isInteger(maximum / unit));
 }
 
 function bound(ctx: BindingContext, node: FieldNode): { "@path": string } {
@@ -149,16 +183,9 @@ function field(node: FieldNode, ctx: BindingContext, props: Record<string, unkno
 
 function fieldChecks(node: FieldNode, ctx: BindingContext): Check[] {
   const path = ctx.path(node.pointer);
-  const checks = constraintChecks(node, path, { numeric: slider(node) });
-  if (node.kind === "number" && !slider(node)) {
-    // The basic catalog's number input holds a string, so the range can't be checked; its shape can.
-    const pattern = node.integer ? INTEGER_PATTERN : NUMBER_PATTERN;
-    checks.push({
-      condition: { "@call": "regex", args: { value: { "@path": path }, pattern } },
-      message: `${node.label} must be ${node.integer ? "a whole number" : "a number"}.`,
-    });
-  }
-  return checks;
+  // The basic catalog's number input holds a string, and `numeric` takes a number, so a text box's range is left to
+  // the host; its shape is checked.
+  return constraintChecks(node, path, { numeric: slider(node), numberText: node.kind === "number" && !slider(node) });
 }
 
 function approveChecks(tree: FormTree, ctx: BindingContext): Check[] {
@@ -181,7 +208,7 @@ function withCaption(node: FieldNode, ctx: BindingContext, id: string): string {
   if (node.meta.source === "inferred" && (node.meta.confidence ?? 1) < 0.6) parts.push("please check");
   if (node.meta.note !== undefined) parts.push(node.meta.note);
   if (parts.length === 0) return id;
-  const caption = ctx.add({ id: ctx.id(node.pointer, "caption"), component: "Text", variant: "caption", text: parts.join(" · ") });
+  const caption = ctx.add({ id: ctx.id(node.pointer, "caption"), component: "Text", variant: "caption", text: plainText(parts.join(" · ")) });
   return ctx.add({ id: ctx.id(node.pointer, "with_caption"), component: "Column", children: [id, caption] });
 }
 
@@ -193,7 +220,7 @@ function button(
   event: string,
   options: { context?: Record<string, unknown>; checks?: Check[] } = {},
 ): string {
-  const text = ctx.add({ id: `${id}__label`, component: "Text", text: label });
+  const text = ctx.add({ id: `${id}__label`, component: "Text", text: plainText(label) });
   return ctx.add({
     id,
     component: "Button",
