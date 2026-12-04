@@ -3,6 +3,7 @@
 import type {
   ChoiceOption,
   FieldNode,
+  FieldStatus,
   FormNode,
   FormStatus,
   FormTree,
@@ -84,9 +85,12 @@ class Walker {
     const meta = this.meta[pointer] ?? {};
     const defaulted = value === undefined && schema.default !== undefined;
     const initial = defaulted ? schema.default : value;
+    const status = this.classify(initial, meta, defaulted);
+    this.status[status]++;
     const base = {
       value: initial,
       defaulted,
+      status,
       pointer,
       label,
       required,
@@ -96,16 +100,15 @@ class Walker {
       ...(typeof schema.description === "string" ? { description: schema.description } : {}),
       ...(typeof schema["x-ui-help"] === "string" ? { help: schema["x-ui-help"] } : {}),
     };
-    this.count(initial, meta, defaulted);
     if (meta.locked === true || schema.readOnly === true) return { ...base, kind: "locked" };
     return { ...base, ...leaf(schema) } as FieldNode;
   }
 
-  private count(value: unknown, meta: ValueMeta, defaulted: boolean): void {
-    if (isEmpty(value) || meta.source === "missing") this.status.missing++;
+  private classify(value: unknown, meta: ValueMeta, defaulted: boolean): FieldStatus {
+    if (isEmpty(value) || meta.source === "missing") return "missing";
     // A default is nobody's answer yet, so the user should look at it.
-    else if (defaulted || meta.source === "inferred" || (meta.confidence ?? 1) < this.lowConfidence) this.status.toCheck++;
-    else this.status.confirmed++;
+    if (defaulted || meta.source === "inferred" || (meta.confidence ?? 1) < this.lowConfidence) return "toCheck";
+    return "confirmed";
   }
 }
 

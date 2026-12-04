@@ -78,7 +78,15 @@ interface FieldBase {
   value: unknown;
   /** The value came from the schema's `default`, not from the agent. */
   defaulted: boolean;
+  /** What the form's status strip counts this field as. */
+  status: FieldStatus;
 }
+
+/**
+ * `confirmed`: the user's own value, or one looked up. `toCheck`: an agent's guess, a value below the form's confidence
+ * threshold, or a schema default: nobody's answer yet. `missing`: no value.
+ */
+export type FieldStatus = "confirmed" | "toCheck" | "missing";
 
 /** The neutral form tree: schema concepts, no catalog. A binding turns each node into components. */
 export type FieldNode =

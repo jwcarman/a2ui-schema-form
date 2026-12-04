@@ -7,6 +7,7 @@ import type { Binding } from "./binding.js";
 import { checkElicitationSchema } from "./checkSchema.js";
 import { buildFormTree, type FormRequest } from "./formTree.js";
 import { decodePayload, fields, readPointer, writePointer } from "./render.js";
+import type { FieldNode } from "./types.js";
 
 export interface SubmissionRequest {
   /** What the form was rendered from. The host keeps it; it is never taken back from the client. */
@@ -35,6 +36,8 @@ export type SubmissionResult =
       content: Record<string, unknown>;
       /** Pointers to the values the user changed. */
       changed: string[];
+      /** Pointers to the values to check that came back unchanged (see `unreviewed` on AcceptResult). */
+      unreviewed: string[];
     }
   | SubmissionErrors;
 
@@ -43,6 +46,12 @@ export type AcceptResult =
       action: "accept";
       content: Record<string, unknown>;
       changed: string[];
+      /**
+       * Pointers to the values the form asked the user to check (an agent's guess, a low-confidence value, a schema
+       * default) that came back unchanged. Unchanged can mean "checked and agreed" or "never looked": the host decides
+       * whether to accept it, warn, or ask again. Locked values are never listed: the user couldn't change them.
+       */
+      unreviewed: string[];
       /** Binds execution to `content`; check it with verifyConfirmation. */
       token: string;
     }
@@ -73,10 +82,13 @@ export function checkSubmission(request: SubmissionRequest): SubmissionResult {
   if (!validate(content)) {
     return { action: "invalid", errors: (validate.errors ?? []).map(toError) };
   }
-  const changed = fields(tree.fields)
-    .filter((field) => !sameValue(field.value, readPointer(content, field.pointer)))
+  const unchanged = (field: FieldNode) => sameValue(field.value, readPointer(content, field.pointer));
+  const all = fields(tree.fields);
+  const changed = all.filter((field) => !unchanged(field)).map((field) => field.pointer);
+  const unreviewed = all
+    .filter((field) => field.status === "toCheck" && field.kind !== "locked" && unchanged(field))
     .map((field) => field.pointer);
-  return { action: "accept", content, changed };
+  return { action: "accept", content, changed, unreviewed };
 }
 
 /** Compiling a schema costs far more than validating with it, so the last few are kept, keyed by their JSON. */

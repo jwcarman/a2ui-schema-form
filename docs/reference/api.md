@@ -50,12 +50,15 @@ Turns the data model's payload back into the schema's types, undoing the binding
 For a tool confirmation. `request` is `{ form, binding, submitted, actionId, secret }`. Decodes, restores locked
 values, re-validates with Ajv and mints the token.
 
-- `{ action: "accept", content, changed, token }`: `changed` lists the pointers the user changed.
+- `{ action: "accept", content, changed, unreviewed, token }`: `changed` lists the pointers the user changed;
+  `unreviewed` lists the values to check (an agent's guess, a low-confidence value, a schema default) that came back
+  unchanged, never a locked one. The host decides what to do with them.
 - `{ action: "invalid", errors }`: `errors` are `{ pointer, message }`.
 
 #### `checkSubmission(request): SubmissionResult`
 
-The same without a token (`{ form, binding, submitted }`), for flows where no agent holds the values between approval
+The same without a token (`{ form, binding, submitted }`): `{ action: "accept", content, changed, unreviewed }` or
+`invalid`, for flows where no agent holds the values between approval
 and use.
 
 #### `confirmationToken(secret, actionId, payload): string`
@@ -111,7 +114,8 @@ being a JSON Pointer into the schema.
 
 ### Types
 
-`JsonSchema`, `Source`, `ValueMeta`, `Meta`, `SchemaProblem`, `SchemaProblemCode`, `ChoiceOption`, `FieldNode`,
+`JsonSchema`, `Source`, `ValueMeta`, `Meta`, `SchemaProblem`, `SchemaProblemCode`, `ChoiceOption`, `FieldNode` (each
+with a `status`: `FieldStatus`, one of `confirmed`, `toCheck`, `missing`), `FieldStatus`,
 `SectionNode`, `FormNode`, `FormStatus`, `FormTree`, `FormRequest`, `RenderedForm`, `CheckOptions`, `CheckedSchema`,
 `AcceptRequest`, `AcceptResult`, `SubmissionRequest`, `SubmissionResult`, `SubmissionErrors`.
 

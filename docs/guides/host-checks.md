@@ -46,4 +46,6 @@ errors, and the host refuses an invalid payload with `{ action: "invalid", error
 2. Pass the accept event's `context.payload` to `acceptSubmission` (tool confirmation) or `elicitationResult`
    (elicitation).
 3. On `invalid`, show the errors and wait. Run nothing.
-4. For a tool confirmation, call `verifyConfirmation` right before the tool runs, with the payload actually being run.
+4. On `accept`, look at `unreviewed`: agent guesses the user approved without changing. A valid form isn't a reviewed
+   one. Decide whether to accept them, warn, or ask again.
+5. For a tool confirmation, call `verifyConfirmation` right before the tool runs, with the payload actually being run.

@@ -24,10 +24,28 @@ describe("acceptSubmission", () => {
       action: "accept",
       content: { ...claimValues, lossDate: "2026-11-30", vehicles: 2, location: { city: "Columbus" } },
       changed: ["/lossDate", "/location/city", "/vehicles"],
+      unreviewed: ["/lossType"],
     });
     if (result.action !== "accept") throw new Error("expected accept");
     expect(result.content.policyNumber).toBe("AU-12345678");
     expect(verifyConfirmation(secret, result.token, actionId, result.content)).toBe(true);
+  });
+
+  it("lists the values to check that came back unchanged: approved without being edited", () => {
+    const result = acceptSubmission({ form, binding: basicBinding, actionId, secret, submitted: submitted({}) });
+    expect(result).toMatchObject({ action: "accept", changed: [], unreviewed: ["/lossDate", "/lossType"] });
+  });
+
+  it("counts a schema default as to check, and never a locked value, which the user can't change", () => {
+    const schema = {
+      ...claimSchema,
+      properties: { ...(claimSchema.properties as object), vehicles: { type: "integer", title: "Vehicles involved", minimum: 1, default: 2 } },
+    };
+    const meta = { ...claimMeta, "/policyNumber": { source: "inferred" as const, confidence: 0.3, locked: true } };
+    const defaulted = { schema, values: claimValues, meta, summary: "Files a claim." };
+    const held = renderForm(defaulted, basicBinding).dataModel.payload;
+    const result = acceptSubmission({ form: defaulted, binding: basicBinding, actionId, secret, submitted: { ...held, lossDate: "2026-11-30" } });
+    expect(result).toMatchObject({ action: "accept", changed: ["/lossDate"], unreviewed: ["/lossType", "/vehicles"] });
   });
 
   it("refuses what the client let through but the schema doesn't allow", () => {

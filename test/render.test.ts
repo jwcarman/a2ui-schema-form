@@ -12,6 +12,22 @@ describe("buildFormTree", () => {
     expect(tree.status).toEqual({ confirmed: 3, toCheck: 2, missing: 4 });
   });
 
+  it("gives each field the status it is counted under", () => {
+    const status = (nodes: typeof tree.fields): string[] =>
+      nodes.flatMap((node) => (node.kind === "section" ? status(node.children) : [`${node.pointer} ${node.status}`]));
+    expect(status(tree.fields)).toEqual([
+      "/policyNumber confirmed",
+      "/lossDate toCheck",
+      "/lossType toCheck",
+      "/location/street missing",
+      "/location/city missing",
+      "/location/state missing",
+      "/description confirmed",
+      "/injuries confirmed",
+      "/vehicles missing",
+    ]);
+  });
+
   it("follows x-ui-order and collects x-ui-group siblings into a section", () => {
     expect(tree.fields.map((node) => [node.kind, node.pointer])).toEqual([
       ["locked", "/policyNumber"],

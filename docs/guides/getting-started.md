@@ -91,12 +91,32 @@ if (result.action === "invalid") {
 } else {
   // result.content: the validated payload, locked values restored from the original.
   // result.changed: pointers the user changed.
+  // result.unreviewed: values to check that came back unchanged (see below).
   // result.token: hand it to whatever runs the tool.
 }
 ```
 
 `acceptSubmission` decodes what the binding encoded, puts locked values back, re-validates with Ajv against the
 schema and only then mints the token.
+
+### Guesses approved unchanged
+
+A form is valid as soon as every required field has a value, and an agent's guesses usually fill them. So a user can
+approve the form without looking at a single guess. `unreviewed` lists the pointers of the values the form asked the
+user to check (an agent's guess, a value below `lowConfidence`, a schema default) that came back unchanged. Locked
+values are never listed, since the user can't change them.
+
+Unchanged can mean "checked and agreed" or "never looked": the library can't tell, so the host decides. Accept and
+log it, warn the user, or ask again for those fields:
+
+```ts
+if (result.action === "accept" && result.unreviewed.length > 0) {
+  audit.log("approved unchanged", result.unreviewed); // or refuse, or re-render asking about those fields
+}
+```
+
+Each field's status is also on the form tree (`node.status`: `confirmed`, `toCheck` or `missing`), the same status
+the form's status strip counts.
 
 ## 4. Verify before running
 

@@ -8,7 +8,7 @@ import { McpDemo } from "./McpDemo";
 import { Bubble, Panel, SectionTitle, Steps, WireLog, type LogEntry, type Step } from "./ui";
 import { api } from "./api";
 
-type Accepted = { action: "accept"; content: Record<string, unknown>; changed: string[]; token: string };
+type Accepted = { action: "accept"; content: Record<string, unknown>; changed: string[]; unreviewed: string[]; token: string };
 
 
 /** The renderer kits the demo can switch between. Each loads on its own, so their stylesheets don't meet. */
@@ -64,6 +64,10 @@ function ConfirmDemo() {
       setOutcome("approved");
     }
     add({ title: result.action === "accept" ? "Host validated, token minted" : "Host refused: invalid", body: result, tone: result.action === "accept" ? "green" : "red", direction: "local" });
+    // This host accepts guesses approved unchanged, and says so; another host could refuse them or ask again.
+    if (result.action === "accept" && result.unreviewed.length > 0) {
+      add({ title: `Approved ${result.unreviewed.length} value(s) to check without changing them`, body: { unreviewed: result.unreviewed }, tone: "orange", direction: "local" });
+    }
   }, []);
 
   const execute = async (payload: Record<string, unknown>, title: string) => {
@@ -83,7 +87,9 @@ function ConfirmDemo() {
     },
     {
       label: "Host re-validates and mints a token",
-      detail: "HMAC over the action and the exact payload",
+      detail: accepted && accepted.unreviewed.length > 0
+        ? `Token minted; ${accepted.unreviewed.length} value(s) to check came back unchanged`
+        : "HMAC over the action and the exact payload",
       state: accepted ? "done" : "waiting",
     },
     {
