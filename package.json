@@ -2,6 +2,25 @@
   "name": "@jwcarman/a2ui-schema-form",
   "version": "0.0.0",
   "description": "Render a JSON Schema as an A2UI confirmation form, and check what comes back.",
+  "keywords": [
+    "a2ui",
+    "mcp",
+    "elicitation",
+    "json-schema",
+    "forms",
+    "confirmation",
+    "human-in-the-loop",
+    "generative-ui",
+    "agentic-ui",
+    "ai-agents",
+    "llm"
+  ],
+  "homepage": "https://jwcarman.github.io/a2ui-schema-form/",
+  "bugs": "https://github.com/jwcarman/a2ui-schema-form/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jwcarman/a2ui-schema-form.git"
+  },
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
@@ -27,7 +46,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:deep": "PROPERTY_RUNS=20 vitest run test/generated"
+    "test:deep": "PROPERTY_RUNS=20 vitest run test/generated",
+    "prepack": "npm run build"
   },
   "dependencies": {
     "ajv": "^8.20.0",
@@ -43,5 +63,8 @@
     "markdown-it": "^14.3.3",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
