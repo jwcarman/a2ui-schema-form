@@ -142,8 +142,10 @@ function toError(error: ErrorObject): { pointer: string; message: string } {
   return { pointer: `${error.instancePath}${missing}`, message: error.message ?? error.keyword };
 }
 
-/** Orders strings by UTF-16 code units, like the default sort: not localeCompare, which would change every token. */
+/**
+ * Orders an object's keys by UTF-16 code units, like the default sort: not localeCompare, which would change every
+ * token. Keys are unique, so two are never equal.
+ */
 function byCodeUnits(a: string, b: string): number {
-  if (a === b) return 0;
   return a < b ? -1 : 1;
 }
