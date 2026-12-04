@@ -1,0 +1,5621 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "protocolVersion": "1.0",
+ "catalogId": "https://example.test/chakra/v1",
+ "instructions": "Conventions for every component: tone is one of neutral, info, success, warning, error (default neutral). size is sm, md or lg. format is integer, decimal, currency, percent (a fraction: 0.25 is 25%) or compact. Every items, options or data prop is either a literal array or {\"@path\": \"/...\"} read from the data model. Charts and tables name the fields they read: x for categories, y for one number field, series for several, columns for table columns. Every input takes a required label, a bound value, and optional description, disabled, @checks, @accessibility and action. action is optional on every component that has one, whatever any general rule says: leave it out unless something should be sent, and never pass a placeholder event such as a \"click\" event that nothing needs.\nUse catalog \"https://example.test/chakra/v1\" for every surface.\nLayout: use Column to stack and Row to line up a few items; Row and Column also repeat one child per item of a data list. Use Grid for many like items (tiles, cards) in even columns. Use Card to group related content under a title, with actions as its footer buttons. Use Tabs when exactly one section shows at a time and Accordion for secondary detail the user opens on demand; show short content directly. Divider separates groups.\nText and media: use Heading to title a section and Text for prose (Markdown works). Use Link only for an external page; to move around inside the app use a Button with an action. Use Blockquote for words someone else said, CodeBlock for code or commands kept exactly as written, Image for a picture that is content and Avatar for a person or organisation. Use DataList for the labelled facts of one thing (status, date, total) and a table for many records. QrCode holds something a phone should scan. Icon, Video and Audio are what their names say.\nInputs: every input binds its value to the data model and writes it on each change, so leave an input's action out and send the form with a Button whose action context reads the bound paths. Give an input an action only when each change should reach you at once; it is sent right after the write. Choose by the answer: TextField for text, NumberInput for an exact number, Slider for a rough amount, DateTimeInput for a date or time, Checkbox for agreeing, Switch for a setting, RadioGroup for one of a few, Select for one of many, SegmentedControl for a view or mode, CheckboxGroup for several of a few, TagsInput for free-form entries, PinInput for a short code, Rating for stars. Use Fieldset to group related inputs under a title. Button sends its action; use Menu for several actions on one thing and Buttons when there are one or two.\nOverlays: Dialog and Drawer stay closed until their trigger (the id of a Button) is pressed; leave the trigger Button's action out, since pressing it opens the overlay by itself, and a placeholder action would also send an event. Use Dialog for a short task or a confirmation and Drawer for longer secondary detail. Give each a title, which is required; put the main content in child and its Buttons in actions; pressing one of those sends its action and then closes the overlay.\nNavigation: Breadcrumb shows where this screen sits, with the last item as the current page. Pagination pages through a long list served one page at a time: bind its value to a page number, give total as the count of items, and refill the list when its action arrives.\nStatus: say where things stand with these instead of writing it as Text. Badge is a short state (\"Shipped\", \"Overdue\") inline with other content. Alert is a message about the screen or the user's last action (saved, failed, cannot be undone), one per message, placed above the content it is about. Progress is how far along one task is: one per task, with value left out while the amount is unknown. Steps shows where the user is in a multi-step process and Timeline what happened, in order. EmptyState replaces an empty list or table, saying why nothing is shown, with Buttons in actions for what to do next.\nData: Stat is one headline figure with a label, for a row of key numbers; give it a number value and a format rather than pre-formatted text, and use change with trend for a comparison. DataTable shows rows of records: put the rows in the data model and bind data to them with {\"@path\": \"/...\"}, then list columns as {key, label, align?, format?} where every key is a field of the rows. Format numeric columns with format and right-align them.",
+ "components": {
+  "Row": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Row"
+    },
+    "children": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/ComponentId",
+        "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+       },
+       "description": "A static list of child component IDs."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "componentId": {
+         "$ref": "common_types.json#/$defs/ComponentId",
+         "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+        },
+        "path": {
+         "type": "string",
+         "description": "The path to the list of component property objects in the data model."
+        }
+       },
+       "required": [
+        "componentId",
+        "path"
+       ],
+       "additionalProperties": false,
+       "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+      }
+     ],
+     "description": "The children, side by side: ids of components, or a template that makes one child per item of a data list."
+    },
+    "gap": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ],
+     "description": "The space between children: \"sm\", \"md\" (default) or \"lg\"."
+    },
+    "align": {
+     "type": "string",
+     "enum": [
+      "start",
+      "center",
+      "end",
+      "stretch"
+     ],
+     "description": "How children line up across the main axis (default \"stretch\")."
+    },
+    "justify": {
+     "type": "string",
+     "enum": [
+      "start",
+      "center",
+      "end",
+      "spaceBetween",
+      "spaceAround",
+      "spaceEvenly",
+      "stretch"
+     ],
+     "description": "How children are spread along the main axis (default \"start\"). Use \"spaceBetween\" to push items to the edges."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "children"
+   ]
+  },
+  "Column": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Column"
+    },
+    "children": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/ComponentId",
+        "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+       },
+       "description": "A static list of child component IDs."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "componentId": {
+         "$ref": "common_types.json#/$defs/ComponentId",
+         "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+        },
+        "path": {
+         "type": "string",
+         "description": "The path to the list of component property objects in the data model."
+        }
+       },
+       "required": [
+        "componentId",
+        "path"
+       ],
+       "additionalProperties": false,
+       "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+      }
+     ],
+     "description": "The children, stacked top to bottom: ids of components, or a template that makes one child per item of a data list."
+    },
+    "gap": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ],
+     "description": "The space between children: \"sm\", \"md\" (default) or \"lg\"."
+    },
+    "align": {
+     "type": "string",
+     "enum": [
+      "start",
+      "center",
+      "end",
+      "stretch"
+     ],
+     "description": "How children line up across the main axis (default \"stretch\")."
+    },
+    "justify": {
+     "type": "string",
+     "enum": [
+      "start",
+      "center",
+      "end",
+      "spaceBetween",
+      "spaceAround",
+      "spaceEvenly",
+      "stretch"
+     ],
+     "description": "How children are spread along the main axis (default \"start\"). Use \"spaceBetween\" to push items to the edges."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "children"
+   ]
+  },
+  "Grid": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Grid"
+    },
+    "children": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/ComponentId",
+        "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+       },
+       "description": "A static list of child component IDs."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "componentId": {
+         "$ref": "common_types.json#/$defs/ComponentId",
+         "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+        },
+        "path": {
+         "type": "string",
+         "description": "The path to the list of component property objects in the data model."
+        }
+       },
+       "required": [
+        "componentId",
+        "path"
+       ],
+       "additionalProperties": false,
+       "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+      }
+     ],
+     "description": "The items, all of the same kind: tiles, cards, short summaries."
+    },
+    "columns": {
+     "type": "number",
+     "enum": [
+      2,
+      3,
+      4
+     ],
+     "description": "The most columns to use, 2 to 4 (default 2). The grid uses fewer when the space is narrow, down to one."
+    },
+    "gap": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ],
+     "description": "The space between children: \"sm\", \"md\" (default) or \"lg\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "children"
+   ]
+  },
+  "Card": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Card"
+    },
+    "child": {
+     "type": "string",
+     "description": "Id of the one component shown inside."
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Heading of the container."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Supporting text under the title."
+    },
+    "actions": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/ComponentId",
+        "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+       },
+       "description": "A static list of child component IDs."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "componentId": {
+         "$ref": "common_types.json#/$defs/ComponentId",
+         "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+        },
+        "path": {
+         "type": "string",
+         "description": "The path to the list of component property objects in the data model."
+        }
+       },
+       "required": [
+        "componentId",
+        "path"
+       ],
+       "additionalProperties": false,
+       "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+      }
+     ],
+     "description": "Ids of Buttons shown as the container's actions."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "child"
+   ]
+  },
+  "Tabs": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Tabs"
+    },
+    "items": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "The heading of the section, e.g. \"Shipping details\"."
+         },
+         "child": {
+          "type": "string",
+          "description": "The id of the component shown for this section, usually a Column."
+         }
+        },
+        "required": [
+         "title",
+         "child"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "The tabs, each {\"title\", \"child\"}, or a binding like {\"@path\": \"/tabs\"} to such an array. Each child id is used once."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "items"
+   ]
+  },
+  "Accordion": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Accordion"
+    },
+    "items": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "The heading of the section, e.g. \"Shipping details\"."
+         },
+         "child": {
+          "type": "string",
+          "description": "The id of the component shown for this section, usually a Column."
+         }
+        },
+        "required": [
+         "title",
+         "child"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "The sections, each {\"title\", \"child\"}, or a binding like {\"@path\": \"/sections\"} to such an array. Each child id is used once."
+    },
+    "multiple": {
+     "type": "boolean",
+     "description": "true lets several sections be open at once; by default opening one closes the others."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "items"
+   ]
+  },
+  "Divider": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Divider"
+    },
+    "orientation": {
+     "type": "string",
+     "enum": [
+      "horizontal",
+      "vertical"
+     ],
+     "description": "\"horizontal\" (default) separates things above and below; \"vertical\" separates things side by side."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component"
+   ]
+  },
+  "Heading": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Heading"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The heading words, a short phrase."
+    },
+    "level": {
+     "type": "number",
+     "enum": [
+      1,
+      2,
+      3
+     ],
+     "description": "1 (largest, one per surface), 2 (default) or 3 (smallest)."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "text"
+   ]
+  },
+  "Text": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Text"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The text to show. Simple Markdown works: bold, italics, lists and inline code."
+    },
+    "size": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ],
+     "description": "\"sm\" for fine print, \"md\" (default) or \"lg\" for emphasis."
+    },
+    "tone": {
+     "type": "string",
+     "enum": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "error"
+     ],
+     "description": "Colours the text; default \"neutral\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "text"
+   ]
+  },
+  "Link": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Link"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the link says, a few words, e.g. \"Track this order\"."
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "An absolute http, https or mailto address. An http or https link opens in a new tab. Any other kind of address is shown as plain text, not a link. To move around inside the app, use a Button with an action instead."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "text",
+    "url"
+   ]
+  },
+  "Blockquote": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Blockquote"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The quoted words, one to three sentences. Use Text for your own prose."
+    },
+    "source": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Who said it or where it comes from, e.g. \"Maria Lopez, customer review\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "text"
+   ]
+  },
+  "CodeBlock": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "CodeBlock"
+    },
+    "code": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Preformatted text shown exactly as written in a monospace font: code, a command or a configuration file. 60 lines or fewer."
+    },
+    "language": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "A label such as \"json\" or \"bash\", shown above the code. There is no syntax highlighting."
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "A short heading, such as a file name: \"settings.json\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "code"
+   ]
+  },
+  "Image": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Image"
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The address of the image."
+    },
+    "alt": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the image shows, for people who cannot see it."
+    },
+    "fit": {
+     "type": "string",
+     "enum": [
+      "contain",
+      "cover",
+      "fill",
+      "none",
+      "scaleDown"
+     ],
+     "description": "How the image fills its box (default \"fill\")."
+    },
+    "size": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ],
+     "description": "The box the image fills: \"sm\", \"md\" (default) or \"lg\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "url",
+    "alt"
+   ]
+  },
+  "Avatar": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Avatar"
+    },
+    "name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Who or what this is, e.g. \"Maria Lopez\" or \"Acme Shipping\". Its initials show when there is no image."
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The address of a photo or logo. Leave it out to show initials."
+    },
+    "size": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ],
+     "description": "\"sm\", \"md\" (default) or \"lg\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "name"
+   ]
+  },
+  "Icon": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Icon"
+    },
+    "name": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "accountCircle",
+        "add",
+        "arrowBack",
+        "arrowForward",
+        "attachFile",
+        "calendarToday",
+        "call",
+        "camera",
+        "check",
+        "close",
+        "delete",
+        "download",
+        "edit",
+        "event",
+        "error",
+        "fastForward",
+        "favorite",
+        "favoriteOff",
+        "folder",
+        "help",
+        "home",
+        "info",
+        "locationOn",
+        "lock",
+        "lockOpen",
+        "mail",
+        "menu",
+        "moreVert",
+        "moreHoriz",
+        "notificationsOff",
+        "notifications",
+        "pause",
+        "payment",
+        "person",
+        "phone",
+        "photo",
+        "play",
+        "print",
+        "refresh",
+        "rewind",
+        "search",
+        "send",
+        "settings",
+        "share",
+        "shoppingCart",
+        "skipNext",
+        "skipPrevious",
+        "star",
+        "starHalf",
+        "starOff",
+        "stop",
+        "upload",
+        "visibility",
+        "visibilityOff",
+        "volumeDown",
+        "volumeMute",
+        "volumeOff",
+        "volumeUp",
+        "warning"
+       ]
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "An icon name from the shared list, e.g. \"star\", or a binding to one."
+    },
+    "size": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ],
+     "description": "\"sm\", \"md\" (default) or \"lg\"."
+    },
+    "tone": {
+     "type": "string",
+     "enum": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "error"
+     ],
+     "description": "Colours the icon; default \"neutral\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "name"
+   ]
+  },
+  "QrCode": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "QrCode"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the code holds: a URL or short text, 300 characters or fewer. A phone camera scans it."
+    },
+    "size": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ],
+     "description": "\"sm\", \"md\" (default) or \"lg\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "value"
+   ]
+  },
+  "Video": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Video"
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The address of the video."
+    },
+    "poster": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The address of an image shown before the video plays."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "url"
+   ]
+  },
+  "Audio": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Audio"
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The address of the audio."
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "A short name shown above the player, e.g. \"Team call, Tuesday\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "url"
+   ]
+  },
+  "DataList": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "DataList"
+    },
+    "items": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string",
+          "description": "What the fact is, e.g. \"Status\"."
+         },
+         "value": {
+          "type": [
+           "string",
+           "number",
+           "boolean"
+          ],
+          "description": "The fact, e.g. \"Shipped\". Shown as text."
+         }
+        },
+        "required": [
+         "label",
+         "value"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "Facts about one thing as an array of {\"label\": \"Status\", \"value\": \"Shipped\"} objects, or a binding like {\"@path\": \"/order/fields\"} to such an array. 12 or fewer. Use a table for many records of the same shape."
+    },
+    "orientation": {
+     "type": "string",
+     "enum": [
+      "horizontal",
+      "vertical"
+     ],
+     "description": "\"horizontal\" (default) puts each label beside its value; \"vertical\" stacks them."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "items"
+   ]
+  },
+  "TextField": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "TextField"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the text typed is written there."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "placeholder": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Shown in the empty field, e.g. \"you@example.com\"."
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "text",
+      "email",
+      "password",
+      "multiline"
+     ],
+     "description": "\"text\" (default), \"email\", \"password\" (hides what is typed) or \"multiline\" (a taller box for longer text)."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value"
+   ]
+  },
+  "NumberInput": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "NumberInput"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; a number is written there, and null when the box is emptied. Use it for an exact number with steppers; use Slider for a rough amount."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "min": {
+     "type": "number",
+     "description": "The smallest allowed value."
+    },
+    "max": {
+     "type": "number",
+     "description": "The largest allowed value."
+    },
+    "step": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "How much the steppers add or take away; default 1."
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "integer",
+      "decimal",
+      "currency",
+      "percent",
+      "compact"
+     ],
+     "description": "How the number is shown, as everywhere: \"integer\", \"decimal\", \"currency\", \"percent\" (a fraction: 0.25 is 25%) or \"compact\" (edited in full, since \"1.2K\" cannot be typed back)."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value"
+   ]
+  },
+  "Slider": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Slider"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the number chosen is written there."
+    },
+    "max": {
+     "type": "number",
+     "description": "The largest value."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "min": {
+     "type": "number",
+     "description": "The smallest value; default 0."
+    },
+    "step": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "How much one step moves the value; default 1."
+    },
+    "showValue": {
+     "type": "boolean",
+     "description": "true shows the current value beside the label."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value",
+    "max"
+   ]
+  },
+  "DateTimeInput": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "DateTimeInput"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; an ISO 8601 text is written there: \"2026-12-03\" for a date, \"09:30\" for a time, \"2026-12-03T09:30\" for both."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "date",
+      "time",
+      "datetime"
+     ],
+     "description": "\"date\" (default), \"time\" or \"datetime\"."
+    },
+    "min": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The earliest allowed value, in the same format as the value."
+    },
+    "max": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The latest allowed value, in the same format as the value."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value"
+   ]
+  },
+  "Checkbox": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Checkbox"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; true is ticked. Use it for agreeing to something or ticking an item in a form that is submitted; use Switch for a setting."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value"
+   ]
+  },
+  "Switch": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Switch"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; true is on. Use it for a setting that applies at once; use Checkbox for an answer sent with a form."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value"
+   ]
+  },
+  "PinInput": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "PinInput"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the characters typed so far are written there as one string. Use it only for a short code; use TextField for anything else."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "length": {
+     "type": "integer",
+     "minimum": 4,
+     "maximum": 8,
+     "description": "How many characters the code has, 4 to 8; default 6."
+    },
+    "mask": {
+     "type": "boolean",
+     "description": "true hides the characters as they are typed."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value"
+   ]
+  },
+  "Rating": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Rating"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the number of stars chosen is written there."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10,
+     "description": "How many stars, 1 to 10; default 5."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value"
+   ]
+  },
+  "TagsInput": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "TagsInput"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the entries are written there as an array of strings. Use it for a free-form list of short entries; use CheckboxGroup when the choices are known."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "placeholder": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Shown in the empty box, e.g. \"Add a label\"."
+    },
+    "max": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "The most entries allowed."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value"
+   ]
+  },
+  "RadioGroup": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "RadioGroup"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the chosen option's value is written there. Use it when the user should see every choice at once."
+    },
+    "options": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string",
+          "description": "What the user sees, e.g. \"Express shipping\"."
+         },
+         "value": {
+          "type": "string",
+          "description": "What is written to the data model when it is chosen, e.g. \"express\"."
+         },
+         "description": {
+          "type": "string",
+          "description": "A short line under the label that explains the choice."
+         }
+        },
+        "required": [
+         "label",
+         "value"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "The choices, in order. Each is {\"label\", \"value\", \"description\"?}, or a binding like {\"@path\": \"/sizes\"} to such an array."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value",
+    "options"
+   ]
+  },
+  "Select": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Select"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the chosen option's value is written there. Use it for a long list (more than 6 choices); use RadioGroup for a short one."
+    },
+    "options": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string",
+          "description": "What the user sees, e.g. \"Express shipping\"."
+         },
+         "value": {
+          "type": "string",
+          "description": "What is written to the data model when it is chosen, e.g. \"express\"."
+         },
+         "description": {
+          "type": "string",
+          "description": "A short line under the label that explains the choice."
+         }
+        },
+        "required": [
+         "label",
+         "value"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "The choices, in order. Each is {\"label\", \"value\", \"description\"?}, or a binding like {\"@path\": \"/sizes\"} to such an array."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "placeholder": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Shown while nothing is chosen, e.g. \"Choose a country\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value",
+    "options"
+   ]
+  },
+  "SegmentedControl": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "SegmentedControl"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the chosen option's value is written there."
+    },
+    "options": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string",
+          "description": "What the user sees, e.g. \"Express shipping\"."
+         },
+         "value": {
+          "type": "string",
+          "description": "What is written to the data model when it is chosen, e.g. \"express\"."
+         },
+         "description": {
+          "type": "string",
+          "description": "A short line under the label that explains the choice."
+         }
+        },
+        "required": [
+         "label",
+         "value"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "2 to 5 short choices shown side by side, e.g. \"Monthly\" and \"Yearly\". Each is {\"label\", \"value\", \"description\"?}, or a binding like {\"@path\": \"/sizes\"} to such an array."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value",
+    "options"
+   ]
+  },
+  "CheckboxGroup": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "CheckboxGroup"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What the input is for, shown above it, e.g. \"Email\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Bind it to the data model, e.g. {\"@path\": \"/form/name\"}; the values of the ticked options are written there as an array of strings."
+    },
+    "options": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string",
+          "description": "What the user sees, e.g. \"Express shipping\"."
+         },
+         "value": {
+          "type": "string",
+          "description": "What is written to the data model when it is chosen, e.g. \"express\"."
+         },
+         "description": {
+          "type": "string",
+          "description": "A short line under the label that explains the choice."
+         }
+        },
+        "required": [
+         "label",
+         "value"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "The choices, in order. Each is {\"label\", \"value\", \"description\"?}, or a binding like {\"@path\": \"/sizes\"} to such an array."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Helper text shown below the input; the first check error replaces it while the input is invalid."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the input read-only."
+    },
+    "@checks": {
+     "type": "array",
+     "items": {
+      "$ref": "common_types.json#/$defs/CheckRule",
+      "description": "A single validation check rule applied to an input component. The condition function or path evaluates to a structured validation result object or a boolean (which is coerced to a validation result object)."
+     },
+     "description": "Validation checks. Put the error message in each check."
+    },
+    "@accessibility": {
+     "$ref": "common_types.json#/$defs/AccessibilityAttributes",
+     "description": "Attributes to enhance accessibility when using assistive technologies like screen readers or model understanding."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after each change, once the new value is written. Leave it out unless every change should reach you; a Button usually sends the form."
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "list",
+      "chips"
+     ],
+     "description": "\"list\" (default) shows ticked boxes in a column; \"chips\" shows toggle buttons side by side."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value",
+    "options"
+   ]
+  },
+  "Fieldset": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Fieldset"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The heading of the group, e.g. \"Shipping address\"."
+    },
+    "children": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/ComponentId",
+        "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+       },
+       "description": "A static list of child component IDs."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "componentId": {
+         "$ref": "common_types.json#/$defs/ComponentId",
+         "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+        },
+        "path": {
+         "type": "string",
+         "description": "The path to the list of component property objects in the data model."
+        }
+       },
+       "required": [
+        "componentId",
+        "path"
+       ],
+       "additionalProperties": false,
+       "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+      }
+     ],
+     "description": "The ids of the related inputs to group, in order."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "One short sentence under the title that explains the group."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "true makes every input in the group read-only."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "title",
+    "children"
+   ]
+  },
+  "Button": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Button"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What pressing it does, a short phrase, e.g. \"Save\"."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent when the button is pressed. Put the data it needs in its context. Leave it out unless something should be sent, as on the trigger of a Dialog or Drawer, which opens the overlay by itself."
+    },
+    "icon": {
+     "type": "string",
+     "enum": [
+      "accountCircle",
+      "add",
+      "arrowBack",
+      "arrowForward",
+      "attachFile",
+      "calendarToday",
+      "call",
+      "camera",
+      "check",
+      "close",
+      "delete",
+      "download",
+      "edit",
+      "event",
+      "error",
+      "fastForward",
+      "favorite",
+      "favoriteOff",
+      "folder",
+      "help",
+      "home",
+      "info",
+      "locationOn",
+      "lock",
+      "lockOpen",
+      "mail",
+      "menu",
+      "moreVert",
+      "moreHoriz",
+      "notificationsOff",
+      "notifications",
+      "pause",
+      "payment",
+      "person",
+      "phone",
+      "photo",
+      "play",
+      "print",
+      "refresh",
+      "rewind",
+      "search",
+      "send",
+      "settings",
+      "share",
+      "shoppingCart",
+      "skipNext",
+      "skipPrevious",
+      "star",
+      "starHalf",
+      "starOff",
+      "stop",
+      "upload",
+      "visibility",
+      "visibilityOff",
+      "volumeDown",
+      "volumeMute",
+      "volumeOff",
+      "volumeUp",
+      "warning"
+     ],
+     "description": "An icon name from the shared list, shown before the label."
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "solid",
+      "outline",
+      "ghost"
+     ],
+     "description": "\"solid\" for the main action, \"outline\" (default) or \"ghost\" for a quiet one."
+    },
+    "tone": {
+     "type": "string",
+     "enum": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "error"
+     ],
+     "description": "Colours the button; \"error\" for an action that deletes or cancels something. Default \"neutral\"."
+    },
+    "size": {
+     "type": "string",
+     "enum": [
+      "sm",
+      "md",
+      "lg"
+     ],
+     "description": "\"sm\", \"md\" (default) or \"lg\"."
+    },
+    "disabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "True to make the button unusable."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label"
+   ]
+  },
+  "Menu": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Menu"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The text of the button that opens the menu, e.g. \"Actions\"."
+    },
+    "items": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string",
+          "description": "What the item does, e.g. \"Duplicate order\"."
+         },
+         "icon": {
+          "type": "string",
+          "enum": [
+           "accountCircle",
+           "add",
+           "arrowBack",
+           "arrowForward",
+           "attachFile",
+           "calendarToday",
+           "call",
+           "camera",
+           "check",
+           "close",
+           "delete",
+           "download",
+           "edit",
+           "event",
+           "error",
+           "fastForward",
+           "favorite",
+           "favoriteOff",
+           "folder",
+           "help",
+           "home",
+           "info",
+           "locationOn",
+           "lock",
+           "lockOpen",
+           "mail",
+           "menu",
+           "moreVert",
+           "moreHoriz",
+           "notificationsOff",
+           "notifications",
+           "pause",
+           "payment",
+           "person",
+           "phone",
+           "photo",
+           "play",
+           "print",
+           "refresh",
+           "rewind",
+           "search",
+           "send",
+           "settings",
+           "share",
+           "shoppingCart",
+           "skipNext",
+           "skipPrevious",
+           "star",
+           "starHalf",
+           "starOff",
+           "stop",
+           "upload",
+           "visibility",
+           "visibilityOff",
+           "volumeDown",
+           "volumeMute",
+           "volumeOff",
+           "volumeUp",
+           "warning"
+          ],
+          "description": "An icon name from the shared list, shown before the label."
+         },
+         "tone": {
+          "type": "string",
+          "enum": [
+           "neutral",
+           "info",
+           "success",
+           "warning",
+           "error"
+          ],
+          "description": "\"error\" colours an item that deletes or cancels something."
+         },
+         "action": {
+          "anyOf": [
+           {
+            "type": "object",
+            "properties": {
+             "event": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string",
+                "description": "The name of the action to be dispatched to the agent."
+               },
+               "userMessage": {
+                "$ref": "common_types.json#/$defs/DynamicString",
+                "description": "Represents a string"
+               },
+               "context": {
+                "type": "object",
+                "additionalProperties": {
+                 "$ref": "common_types.json#/$defs/DynamicValue",
+                 "description": "A value that can be a literal, a path, or a function call returning any type."
+                },
+                "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+               }
+              },
+              "required": [
+               "name"
+              ],
+              "additionalProperties": false,
+              "description": "The event to dispatch to the agent."
+             }
+            },
+            "required": [
+             "event"
+            ],
+            "additionalProperties": false,
+            "description": "Triggers an agent-side event."
+           },
+           {
+            "type": "object",
+            "properties": {
+             "functionCall": {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+             }
+            },
+            "required": [
+             "functionCall"
+            ],
+            "additionalProperties": false,
+            "description": "Executes a renderer or agent-side function."
+           }
+          ],
+          "description": "Sent when the user chooses this item."
+         }
+        },
+        "required": [
+         "label",
+         "action"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "The actions, 8 or fewer, in order, each {\"label\", \"icon\"?, \"tone\"?, \"action\"}."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "items"
+   ]
+  },
+  "Dialog": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Dialog"
+    },
+    "trigger": {
+     "type": "string",
+     "description": "Id of the Button the user presses to open it. The trigger stays on the page; do not also list it elsewhere."
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Heading of the overlay, required: it names the overlay for screen readers."
+    },
+    "child": {
+     "type": "string",
+     "description": "Id of the one component shown inside."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Supporting text under the title."
+    },
+    "actions": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/ComponentId",
+        "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+       },
+       "description": "A static list of child component IDs."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "componentId": {
+         "$ref": "common_types.json#/$defs/ComponentId",
+         "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+        },
+        "path": {
+         "type": "string",
+         "description": "The path to the list of component property objects in the data model."
+        }
+       },
+       "required": [
+        "componentId",
+        "path"
+       ],
+       "additionalProperties": false,
+       "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+      }
+     ],
+     "description": "Ids of Buttons shown as the container's actions."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "trigger",
+    "title",
+    "child"
+   ]
+  },
+  "Drawer": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Drawer"
+    },
+    "trigger": {
+     "type": "string",
+     "description": "Id of the Button the user presses to open it. The trigger stays on the page; do not also list it elsewhere."
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Heading of the overlay, required: it names the overlay for screen readers."
+    },
+    "child": {
+     "type": "string",
+     "description": "Id of the one component shown inside."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Supporting text under the title."
+    },
+    "actions": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/ComponentId",
+        "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+       },
+       "description": "A static list of child component IDs."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "componentId": {
+         "$ref": "common_types.json#/$defs/ComponentId",
+         "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+        },
+        "path": {
+         "type": "string",
+         "description": "The path to the list of component property objects in the data model."
+        }
+       },
+       "required": [
+        "componentId",
+        "path"
+       ],
+       "additionalProperties": false,
+       "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+      }
+     ],
+     "description": "Ids of Buttons shown as the container's actions."
+    },
+    "placement": {
+     "type": "string",
+     "enum": [
+      "start",
+      "end",
+      "bottom"
+     ],
+     "description": "The edge it slides in from: \"end\" (default), \"start\" or \"bottom\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "trigger",
+    "title",
+    "child"
+   ]
+  },
+  "Breadcrumb": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Breadcrumb"
+    },
+    "items": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string",
+          "description": "The name of the page, e.g. \"Orders\"."
+         },
+         "action": {
+          "anyOf": [
+           {
+            "type": "object",
+            "properties": {
+             "event": {
+              "type": "object",
+              "properties": {
+               "name": {
+                "type": "string",
+                "description": "The name of the action to be dispatched to the agent."
+               },
+               "userMessage": {
+                "$ref": "common_types.json#/$defs/DynamicString",
+                "description": "Represents a string"
+               },
+               "context": {
+                "type": "object",
+                "additionalProperties": {
+                 "$ref": "common_types.json#/$defs/DynamicValue",
+                 "description": "A value that can be a literal, a path, or a function call returning any type."
+                },
+                "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+               }
+              },
+              "required": [
+               "name"
+              ],
+              "additionalProperties": false,
+              "description": "The event to dispatch to the agent."
+             }
+            },
+            "required": [
+             "event"
+            ],
+            "additionalProperties": false,
+            "description": "Triggers an agent-side event."
+           },
+           {
+            "type": "object",
+            "properties": {
+             "functionCall": {
+              "$ref": "common_types.json#/$defs/FunctionCall",
+              "description": "Invokes a named function, combining common function properties with the catalog function definition."
+             }
+            },
+            "required": [
+             "functionCall"
+            ],
+            "additionalProperties": false,
+            "description": "Executes a renderer or agent-side function."
+           }
+          ],
+          "description": "Sent when the item is pressed. Leave it out unless something should be sent, as for an item that is not a link."
+         }
+        },
+        "required": [
+         "label"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "The trail from the top down, each {\"label\", \"action\"?}, or a binding like {\"@path\": \"/trail\"} to such an array. The last item is the current page and is not pressable."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "items"
+   ]
+  },
+  "Pagination": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Pagination"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "The current page, starting at 1. Bind it to the data model, e.g. {\"@path\": \"/page\"}; the page chosen is written there."
+    },
+    "total": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "How many items there are in all, not how many pages. Nothing shows when there are none."
+    },
+    "pageSize": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "How many items are on one page; default 10."
+    },
+    "action": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "event": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "The name of the action to be dispatched to the agent."
+          },
+          "userMessage": {
+           "$ref": "common_types.json#/$defs/DynamicString",
+           "description": "Represents a string"
+          },
+          "context": {
+           "type": "object",
+           "additionalProperties": {
+            "$ref": "common_types.json#/$defs/DynamicValue",
+            "description": "A value that can be a literal, a path, or a function call returning any type."
+           },
+           "description": "A JSON object containing the key-value pairs for the action context. Values can be literals or paths. Use literal values unless the value must be dynamically bound to the data model. Do NOT use paths for static IDs."
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "additionalProperties": false,
+         "description": "The event to dispatch to the agent."
+        }
+       },
+       "required": [
+        "event"
+       ],
+       "additionalProperties": false,
+       "description": "Triggers an agent-side event."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "functionCall": {
+         "$ref": "common_types.json#/$defs/FunctionCall",
+         "description": "Invokes a named function, combining common function properties with the catalog function definition."
+        }
+       },
+       "required": [
+        "functionCall"
+       ],
+       "additionalProperties": false,
+       "description": "Executes a renderer or agent-side function."
+      }
+     ],
+     "description": "Sent after a page is chosen, once the new page is written. Leave it out unless something should be sent; a paged list needs it to load the new page."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "value",
+    "total"
+   ]
+  },
+  "Badge": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Badge"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "A short inline label, 20 characters max: a state such as \"Shipped\", \"Overdue\" or \"Paid\". Never a sentence."
+    },
+    "tone": {
+     "type": "string",
+     "enum": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "error"
+     ],
+     "description": "\"success\" for a done or healthy state, \"warning\" for one needing attention, \"error\" for a failed or late one, \"info\" for a notice. Default \"neutral\"."
+    },
+    "icon": {
+     "type": "string",
+     "enum": [
+      "accountCircle",
+      "add",
+      "arrowBack",
+      "arrowForward",
+      "attachFile",
+      "calendarToday",
+      "call",
+      "camera",
+      "check",
+      "close",
+      "delete",
+      "download",
+      "edit",
+      "event",
+      "error",
+      "fastForward",
+      "favorite",
+      "favoriteOff",
+      "folder",
+      "help",
+      "home",
+      "info",
+      "locationOn",
+      "lock",
+      "lockOpen",
+      "mail",
+      "menu",
+      "moreVert",
+      "moreHoriz",
+      "notificationsOff",
+      "notifications",
+      "pause",
+      "payment",
+      "person",
+      "phone",
+      "photo",
+      "play",
+      "print",
+      "refresh",
+      "rewind",
+      "search",
+      "send",
+      "settings",
+      "share",
+      "shoppingCart",
+      "skipNext",
+      "skipPrevious",
+      "star",
+      "starHalf",
+      "starOff",
+      "stop",
+      "upload",
+      "visibility",
+      "visibilityOff",
+      "volumeDown",
+      "volumeMute",
+      "volumeOff",
+      "volumeUp",
+      "warning"
+     ],
+     "description": "An icon name from the shared list, shown before the text."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "text"
+   ]
+  },
+  "Alert": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Alert"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "A message about this screen or something the user just did, one short sentence: \"Your changes were saved.\", \"This cannot be undone.\" Not for the state of one item; use Badge for that."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "One or two supporting sentences: what happens next, or what to do about it."
+    },
+    "tone": {
+     "type": "string",
+     "enum": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "error"
+     ],
+     "description": "\"success\" when something succeeded, \"warning\" before a risky or irreversible step, \"error\" when something failed, else \"info\". Default \"info\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "title"
+   ]
+  },
+  "Progress": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Progress"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What is progressing, e.g. \"Uploading photos\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "How far along it is, from 0 to max. Bind it to the data model, e.g. {\"@path\": \"/done\"}. Leave it out while the amount is unknown and it shows an indeterminate \"working\" state."
+    },
+    "max": {
+     "type": "number",
+     "description": "The value that means done. Default 100."
+    },
+    "tone": {
+     "type": "string",
+     "enum": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "error"
+     ],
+     "description": "\"success\" when on track, \"warning\" when at risk, \"error\" when failing. Default \"neutral\"."
+    },
+    "variant": {
+     "type": "string",
+     "enum": [
+      "bar",
+      "circle"
+     ],
+     "description": "\"bar\" (default) for a row of a form or list; \"circle\" for a compact dial."
+    },
+    "showValue": {
+     "type": "boolean",
+     "description": "Show the percentage of max next to the bar, or inside the circle. Default false."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component"
+   ]
+  },
+  "Steps": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Steps"
+    },
+    "items": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "The step name, a few words, e.g. \"Payment\"."
+         },
+         "description": {
+          "type": "string",
+          "description": "One short line under the title."
+         }
+        },
+        "required": [
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "The stages of a multi-step process, in order, 7 or fewer, each {\"title\", \"description\"?}, or a binding like {\"@path\": \"/stages\"} to such an array."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Zero-based index of the step the user is on. Earlier steps show as complete; a number equal to the step count means all are complete. Bind it to the data model, e.g. {\"@path\": \"/step\"}. Read-only: it has no buttons."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "items",
+    "value"
+   ]
+  },
+  "Timeline": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Timeline"
+    },
+    "items": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "description": "What happened, a few words, e.g. \"Order shipped\"."
+         },
+         "description": {
+          "type": "string",
+          "description": "One short supporting sentence."
+         },
+         "time": {
+          "type": "string",
+          "description": "When, already formatted, e.g. \"Mar 7, 9:30 AM\"."
+         },
+         "tone": {
+          "type": "string",
+          "enum": [
+           "neutral",
+           "info",
+           "success",
+           "warning",
+           "error"
+          ],
+          "description": "Colours the marker: \"success\" for a success, \"error\" for a failure. Default \"neutral\"."
+         }
+        },
+        "required": [
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "Events in the order they should read, usually oldest first, 12 or fewer, each {\"title\", \"description\"?, \"time\"?, \"tone\"?}, or a binding like {\"@path\": \"/events\"} to such an array."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "items"
+   ]
+  },
+  "EmptyState": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "EmptyState"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "What is missing, one short sentence, e.g. \"No orders yet\"."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Why it is empty and what to do next, one or two sentences."
+    },
+    "icon": {
+     "type": "string",
+     "enum": [
+      "accountCircle",
+      "add",
+      "arrowBack",
+      "arrowForward",
+      "attachFile",
+      "calendarToday",
+      "call",
+      "camera",
+      "check",
+      "close",
+      "delete",
+      "download",
+      "edit",
+      "event",
+      "error",
+      "fastForward",
+      "favorite",
+      "favoriteOff",
+      "folder",
+      "help",
+      "home",
+      "info",
+      "locationOn",
+      "lock",
+      "lockOpen",
+      "mail",
+      "menu",
+      "moreVert",
+      "moreHoriz",
+      "notificationsOff",
+      "notifications",
+      "pause",
+      "payment",
+      "person",
+      "phone",
+      "photo",
+      "play",
+      "print",
+      "refresh",
+      "rewind",
+      "search",
+      "send",
+      "settings",
+      "share",
+      "shoppingCart",
+      "skipNext",
+      "skipPrevious",
+      "star",
+      "starHalf",
+      "starOff",
+      "stop",
+      "upload",
+      "visibility",
+      "visibilityOff",
+      "volumeDown",
+      "volumeMute",
+      "volumeOff",
+      "volumeUp",
+      "warning"
+     ],
+     "description": "An icon name from the shared list, shown above the title, e.g. \"folder\" or \"search\"."
+    },
+    "actions": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/ComponentId",
+        "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+       },
+       "description": "A static list of child component IDs."
+      },
+      {
+       "type": "object",
+       "properties": {
+        "componentId": {
+         "$ref": "common_types.json#/$defs/ComponentId",
+         "description": "The unique identifier for a component, used for both definitions and references within the same surface."
+        },
+        "path": {
+         "type": "string",
+         "description": "The path to the list of component property objects in the data model."
+        }
+       },
+       "required": [
+        "componentId",
+        "path"
+       ],
+       "additionalProperties": false,
+       "description": "A template for generating a dynamic list of children from a data model list. The `componentId` is the component to use as a template."
+      }
+     ],
+     "description": "Ids of Buttons shown under the text, e.g. one that creates the first item."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "title"
+   ]
+  },
+  "Stat": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "Stat"
+    },
+    "label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Short caption above the value, e.g. \"Open orders\"."
+    },
+    "value": {
+     "anyOf": [
+      {
+       "$ref": "common_types.json#/$defs/DynamicString",
+       "description": "Represents a string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DynamicNumber",
+       "description": "Represents a value that can be either a literal number, a path to a number in the data model, or a function call returning a number."
+      }
+     ],
+     "description": "The headline: a number, shown with format, or short text of 16 characters max such as \"6.1 days\". Never a sentence. May be bound with {\"@path\": \"/some/path\"} to a number or string in the data model."
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "integer",
+      "decimal",
+      "currency",
+      "percent",
+      "compact"
+     ],
+     "description": "How to show a number value. Text values are shown as they are."
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Supporting line under the value, e.g. \"Since Monday\"."
+    },
+    "change": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "A short comparison with its own figure, shown with an arrow under the value: \"vs 1,110 last year\", \"+12.4% vs 2024\". Never a single word like \"up\", and do not repeat the value. Set trend with it."
+    },
+    "trend": {
+     "type": "string",
+     "enum": [
+      "up",
+      "down",
+      "flat"
+     ],
+     "description": "Arrow direction for change. Its colour follows tone: up with tone \"success\" is green, down with tone \"error\" is red."
+    },
+    "tone": {
+     "type": "string",
+     "enum": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "error"
+     ],
+     "description": "Colours the value and the change: \"success\" for an improving figure, \"error\" for a worsening one, \"warning\" for one needing attention. Default \"neutral\"."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "label",
+    "value"
+   ]
+  },
+  "DataTable": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "const": "DataTable"
+    },
+    "data": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      }
+     ],
+     "description": "The rows, 15 or fewer: an array of objects keyed by column key, or a binding like {\"@path\": \"/orders\"} to such an array in the data model."
+    },
+    "columns": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string",
+        "description": "The field of each row to show in this column."
+       },
+       "label": {
+        "type": "string",
+        "description": "Column heading."
+       },
+       "align": {
+        "type": "string",
+        "enum": [
+         "left",
+         "right"
+        ],
+        "description": "Use \"right\" for numbers. Default left, or right when format is set."
+       },
+       "format": {
+        "type": "string",
+        "enum": [
+         "integer",
+         "decimal",
+         "currency",
+         "percent",
+         "compact"
+        ],
+        "description": "How to show numeric cells in this column. Text cells are shown as they are."
+       }
+      },
+      "required": [
+       "key",
+       "label"
+      ],
+      "additionalProperties": false
+     },
+     "description": "The columns, in display order. Every key must be a field of the rows."
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "common_types.json#/$defs/DataBinding"
+      },
+      {
+       "$ref": "common_types.json#/$defs/FunctionCall",
+       "description": "Invokes a named function, combining common function properties with the catalog function definition."
+      }
+     ],
+     "description": "Title shown above the table."
+    },
+    "highlightRow": {
+     "type": "number",
+     "description": "Zero-based index of the row to emphasise."
+    },
+    "weight": {
+     "type": "number",
+     "exclusiveMinimum": true,
+     "minimum": 0,
+     "description": "Inside a Row or Column, a child with a weight grows by that factor: weight 2 takes twice the space of weight 1. Ignored anywhere else."
+    }
+   },
+   "required": [
+    "component",
+    "data",
+    "columns"
+   ]
+  }
+ },
+ "functions": {
+  "required": {
+   "type": "object",
+   "description": "Checks that the value is not null, undefined, or empty.",
+   "returnType": "validationResult",
+   "properties": {
+    "@call": {
+     "const": "required"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "description": "The value to check."
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "regex": {
+   "type": "object",
+   "description": "Checks that the value matches a regular expression string.",
+   "returnType": "validationResult",
+   "properties": {
+    "@call": {
+     "const": "regex"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicString"
+      },
+      "pattern": {
+       "type": "string",
+       "description": "The regular expression to search for in the value. Uses the A2UI regex dialect: a portable subset of ECMAScript pattern syntax in Unicode mode with no flags. Matching is case-sensitive, '.' excludes line terminators, and '^' and '$' match only at the ends of the value. Backreferences, lookbehind, named groups and '\\p{...}' are not allowed. Patterns longer than 256 code points or that could backtrack catastrophically are rejected."
+      }
+     },
+     "required": [
+      "value",
+      "pattern"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "length": {
+   "type": "object",
+   "description": "Checks string length constraints.",
+   "returnType": "validationResult",
+   "properties": {
+    "@call": {
+     "const": "length"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicString"
+      },
+      "min": {
+       "type": "integer",
+       "minimum": 0,
+       "description": "The minimum allowed length."
+      },
+      "max": {
+       "type": "integer",
+       "minimum": 0,
+       "description": "The maximum allowed length."
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "unevaluatedProperties": false,
+     "anyOf": [
+      {
+       "required": [
+        "min"
+       ]
+      },
+      {
+       "required": [
+        "max"
+       ]
+      }
+     ]
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "numeric": {
+   "type": "object",
+   "description": "Checks numeric range constraints.",
+   "returnType": "validationResult",
+   "properties": {
+    "@call": {
+     "const": "numeric"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicNumber"
+      },
+      "min": {
+       "type": "number",
+       "description": "The minimum allowed value."
+      },
+      "max": {
+       "type": "number",
+       "description": "The maximum allowed value."
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "unevaluatedProperties": false,
+     "anyOf": [
+      {
+       "required": [
+        "min"
+       ]
+      },
+      {
+       "required": [
+        "max"
+       ]
+      }
+     ]
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "email": {
+   "type": "object",
+   "description": "Checks that the value is a valid email address.",
+   "returnType": "validationResult",
+   "properties": {
+    "@call": {
+     "const": "email"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicString"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "formatString": {
+   "type": "object",
+   "description": "Performs string interpolation of data model values and other functions in the catalog functions list and returns the resulting string. The value string can contain interpolated expressions in the `${expression}` format. Supported expression types include: JSON Pointer paths to the data model (e.g., `${/absolute/path}` or `${relative/path}`), and renderer-side function calls (e.g., `${now()}`). Function arguments must be named (e.g., `${formatDate(value:${/currentDate}, format:'MM-dd')}`). To include a literal `${` sequence, escape it as `\\${`.",
+   "returnType": "string",
+   "properties": {
+    "@call": {
+     "const": "formatString"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicString"
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "formatNumber": {
+   "type": "object",
+   "description": "Formats a number with the specified grouping and decimal precision.",
+   "returnType": "string",
+   "properties": {
+    "@call": {
+     "const": "formatNumber"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicNumber",
+       "description": "The number to format."
+      },
+      "decimals": {
+       "$ref": "common_types.json#/$defs/DynamicNumber",
+       "description": "Optional. The number of decimal places to show. Defaults to 0 or 2 depending on locale."
+      },
+      "grouping": {
+       "$ref": "common_types.json#/$defs/DynamicBoolean",
+       "description": "Optional. If true, uses locale-specific grouping separators (e.g. '1,000'). If false, returns raw digits (e.g. '1000'). Defaults to true."
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "formatCurrency": {
+   "type": "object",
+   "description": "Formats a number as a currency string.",
+   "returnType": "string",
+   "properties": {
+    "@call": {
+     "const": "formatCurrency"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicNumber",
+       "description": "The monetary amount."
+      },
+      "currency": {
+       "$ref": "common_types.json#/$defs/DynamicString",
+       "description": "The ISO 4217 currency code (e.g., 'USD', 'EUR')."
+      },
+      "decimals": {
+       "$ref": "common_types.json#/$defs/DynamicNumber",
+       "description": "Optional. The number of decimal places to show. Defaults to 0 or 2 depending on locale."
+      },
+      "grouping": {
+       "$ref": "common_types.json#/$defs/DynamicBoolean",
+       "description": "Optional. If true, uses locale-specific grouping separators (e.g. '1,000'). If false, returns raw digits (e.g. '1000'). Defaults to true."
+      }
+     },
+     "required": [
+      "currency",
+      "value"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "formatDate": {
+   "type": "object",
+   "description": "Formats a timestamp into a string using a pattern.",
+   "returnType": "string",
+   "properties": {
+    "@call": {
+     "const": "formatDate"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicValue",
+       "description": "The date to format."
+      },
+      "format": {
+       "$ref": "common_types.json#/$defs/DynamicString",
+       "description": "A Unicode TR35 date pattern string.\n\nToken Reference:\n- Year: 'yy' (26), 'yyyy' (2026)\n- Month: 'M' (1), 'MM' (01), 'MMM' (Jan), 'MMMM' (January)\n- Day: 'd' (1), 'dd' (01), 'E' (Tue), 'EEEE' (Tuesday)\n- Hour (12h): 'h' (1-12), 'hh' (01-12) - requires 'a' for AM/PM\n- Hour (24h): 'H' (0-23), 'HH' (00-23) - Military Time\n- Minute: 'mm' (00-59)\n- Second: 'ss' (00-59)\n- Period: 'a' (AM/PM)\n\nExamples:\n- 'MMM dd, yyyy' -> 'Jan 16, 2026'\n- 'HH:mm' -> '14:30' (Military)\n- 'h:mm a' -> '2:30 PM'\n- 'EEEE, d MMMM' -> 'Friday, 16 January'"
+      }
+     },
+     "required": [
+      "format",
+      "value"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "pluralize": {
+   "type": "object",
+   "description": "Returns a localized string based on the Common Locale Data Repository (CLDR) plural category of the count (zero, one, two, few, many, other). Requires an 'other' fallback. For English, just use 'one' and 'other'.",
+   "returnType": "string",
+   "properties": {
+    "@call": {
+     "const": "pluralize"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicNumber",
+       "description": "The numeric value used to determine the plural category."
+      },
+      "zero": {
+       "$ref": "common_types.json#/$defs/DynamicString",
+       "description": "String for the 'zero' category (e.g., 0 items)."
+      },
+      "one": {
+       "$ref": "common_types.json#/$defs/DynamicString",
+       "description": "String for the 'one' category (e.g., 1 item)."
+      },
+      "two": {
+       "$ref": "common_types.json#/$defs/DynamicString",
+       "description": "String for the 'two' category (used in Arabic, Welsh, etc.)."
+      },
+      "few": {
+       "$ref": "common_types.json#/$defs/DynamicString",
+       "description": "String for the 'few' category (e.g., small groups in Slavic languages)."
+      },
+      "many": {
+       "$ref": "common_types.json#/$defs/DynamicString",
+       "description": "String for the 'many' category (e.g., large groups in various languages)."
+      },
+      "other": {
+       "$ref": "common_types.json#/$defs/DynamicString",
+       "description": "The default/fallback string (used for general plural cases)."
+      }
+     },
+     "required": [
+      "value",
+      "other"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "openUrl": {
+   "type": "object",
+   "description": "Opens the specified URL in a browser or handler (requires user activation). This function has no return value.",
+   "returnType": "void",
+   "requiresUserActivation": true,
+   "properties": {
+    "@call": {
+     "const": "openUrl"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "url": {
+       "oneOf": [
+        {
+         "type": "string",
+         "format": "uri"
+        },
+        {
+         "$ref": "common_types.json#/$defs/DataBinding"
+        },
+        {
+         "$ref": "common_types.json#/$defs/FunctionCall"
+        }
+       ],
+       "description": "The URL to open."
+      }
+     },
+     "required": [
+      "url"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "and": {
+   "type": "object",
+   "description": "Performs a logical AND operation on a list of boolean values.",
+   "returnType": "boolean",
+   "properties": {
+    "@call": {
+     "const": "and"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "values": {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/DynamicBoolean"
+       },
+       "minItems": 2,
+       "description": "The list of boolean values to evaluate."
+      }
+     },
+     "required": [
+      "values"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "or": {
+   "type": "object",
+   "description": "Performs a logical OR operation on a list of boolean values.",
+   "returnType": "boolean",
+   "properties": {
+    "@call": {
+     "const": "or"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "values": {
+       "type": "array",
+       "items": {
+        "$ref": "common_types.json#/$defs/DynamicBoolean"
+       },
+       "minItems": 2,
+       "description": "The list of boolean values to evaluate."
+      }
+     },
+     "required": [
+      "values"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  },
+  "not": {
+   "type": "object",
+   "description": "Performs a logical NOT operation on a boolean value.",
+   "returnType": "boolean",
+   "properties": {
+    "@call": {
+     "const": "not"
+    },
+    "args": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "$ref": "common_types.json#/$defs/DynamicBoolean",
+       "description": "The boolean value to negate."
+      }
+     },
+     "required": [
+      "value"
+     ],
+     "unevaluatedProperties": false
+    }
+   },
+   "required": [
+    "@call",
+    "args"
+   ]
+  }
+ },
+ "$defs": {
+  "anyComponent": {
+   "oneOf": [
+    {
+     "$ref": "#/components/Row"
+    },
+    {
+     "$ref": "#/components/Column"
+    },
+    {
+     "$ref": "#/components/Grid"
+    },
+    {
+     "$ref": "#/components/Card"
+    },
+    {
+     "$ref": "#/components/Tabs"
+    },
+    {
+     "$ref": "#/components/Accordion"
+    },
+    {
+     "$ref": "#/components/Divider"
+    },
+    {
+     "$ref": "#/components/Heading"
+    },
+    {
+     "$ref": "#/components/Text"
+    },
+    {
+     "$ref": "#/components/Link"
+    },
+    {
+     "$ref": "#/components/Blockquote"
+    },
+    {
+     "$ref": "#/components/CodeBlock"
+    },
+    {
+     "$ref": "#/components/Image"
+    },
+    {
+     "$ref": "#/components/Avatar"
+    },
+    {
+     "$ref": "#/components/Icon"
+    },
+    {
+     "$ref": "#/components/QrCode"
+    },
+    {
+     "$ref": "#/components/Video"
+    },
+    {
+     "$ref": "#/components/Audio"
+    },
+    {
+     "$ref": "#/components/DataList"
+    },
+    {
+     "$ref": "#/components/TextField"
+    },
+    {
+     "$ref": "#/components/NumberInput"
+    },
+    {
+     "$ref": "#/components/Slider"
+    },
+    {
+     "$ref": "#/components/DateTimeInput"
+    },
+    {
+     "$ref": "#/components/Checkbox"
+    },
+    {
+     "$ref": "#/components/Switch"
+    },
+    {
+     "$ref": "#/components/PinInput"
+    },
+    {
+     "$ref": "#/components/Rating"
+    },
+    {
+     "$ref": "#/components/TagsInput"
+    },
+    {
+     "$ref": "#/components/RadioGroup"
+    },
+    {
+     "$ref": "#/components/Select"
+    },
+    {
+     "$ref": "#/components/SegmentedControl"
+    },
+    {
+     "$ref": "#/components/CheckboxGroup"
+    },
+    {
+     "$ref": "#/components/Fieldset"
+    },
+    {
+     "$ref": "#/components/Button"
+    },
+    {
+     "$ref": "#/components/Menu"
+    },
+    {
+     "$ref": "#/components/Dialog"
+    },
+    {
+     "$ref": "#/components/Drawer"
+    },
+    {
+     "$ref": "#/components/Breadcrumb"
+    },
+    {
+     "$ref": "#/components/Pagination"
+    },
+    {
+     "$ref": "#/components/Badge"
+    },
+    {
+     "$ref": "#/components/Alert"
+    },
+    {
+     "$ref": "#/components/Progress"
+    },
+    {
+     "$ref": "#/components/Steps"
+    },
+    {
+     "$ref": "#/components/Timeline"
+    },
+    {
+     "$ref": "#/components/EmptyState"
+    },
+    {
+     "$ref": "#/components/Stat"
+    },
+    {
+     "$ref": "#/components/DataTable"
+    }
+   ],
+   "discriminator": {
+    "propertyName": "component"
+   }
+  },
+  "anyFunction": {
+   "oneOf": [
+    {
+     "$ref": "#/functions/required"
+    },
+    {
+     "$ref": "#/functions/regex"
+    },
+    {
+     "$ref": "#/functions/length"
+    },
+    {
+     "$ref": "#/functions/numeric"
+    },
+    {
+     "$ref": "#/functions/email"
+    },
+    {
+     "$ref": "#/functions/formatString"
+    },
+    {
+     "$ref": "#/functions/formatNumber"
+    },
+    {
+     "$ref": "#/functions/formatCurrency"
+    },
+    {
+     "$ref": "#/functions/formatDate"
+    },
+    {
+     "$ref": "#/functions/pluralize"
+    },
+    {
+     "$ref": "#/functions/openUrl"
+    },
+    {
+     "$ref": "#/functions/and"
+    },
+    {
+     "$ref": "#/functions/or"
+    },
+    {
+     "$ref": "#/functions/not"
+    }
+   ]
+  }
+ }
+}

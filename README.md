@@ -34,7 +34,7 @@ counted as "to check". Beyond MCP: nested objects, `pattern`, local `$ref`s and 
 | --- | --- |
 | `checkElicitationSchema` | Checks the schema is inside the subset and inlines local `$ref`s. Throws `ElicitationSchemaError` listing every problem with a `code` (`credentialInForm`, `externalRef`, `unsupportedKeyword`, ...). |
 | `buildFormTree` | Schema + values + meta -> a neutral tree (text, date, number, toggle, choice, locked, section) with status counts. No catalog. |
-| `renderForm` + a `Binding` | The tree -> A2UI components and a data model for one catalog. `basicBinding` is the reference, for the A2UI v1.0 basic catalog. |
+| `renderForm` + a `Binding` | The tree -> A2UI components and a data model for one catalog. `chakraBinding(catalogId)` is for an [a2ui-chakra](https://github.com/jwcarman/a2ui-chakra) catalog; `basicBinding` for the A2UI v1.0 basic catalog. |
 | `acceptSubmission` | Decodes the accept event, restores locked values from the original, re-validates with Ajv, lists `changed` pointers and mints a token. |
 | `confirmationToken` / `verifyConfirmation` | HMAC-SHA256 over the action id and canonical JSON of the payload. |
 
@@ -47,6 +47,26 @@ Event names are MCP's elicitation actions: `accept`, `decline`, `cancel`.
 with the schema the form came from: every editable field must be held in the type the binding declares, no
 constraint may be invented, and the constraints the client can't check are listed, because the host must enforce
 them. Any binding can be checked this way.
+
+## Bindings
+
+A binding is one renderer per node kind, a frame (header, status, actions), and optional encodings for a component
+that holds another type than the payload. The core knows no catalog; a binding knows no JSON Schema.
+
+| Node | `chakraBinding` | `basicBinding` |
+| --- | --- | --- |
+| text | TextField (`multiline`, `email`, `password` when `x-ui-sensitive`) | TextField |
+| date | DateTimeInput (`date`, `datetime`) | DateTimeInput |
+| number | NumberInput (`min`, `max`, `format`) | Slider with both bounds, else TextField `number` (held as a string) |
+| toggle | Checkbox | CheckBox |
+| choice | RadioGroup up to 6 options, Select past that or with `x-ui-widget: select`; CheckboxGroup for multi | ChoicePicker (single held as a one-item list) |
+| locked | disabled TextField holding a literal | lock icon and text |
+| section | Fieldset | Card |
+| provenance | the input's description | a caption under the field |
+| status | three Badges | a caption line |
+
+With the Chakra catalog the round trip leaves only a date's `format` to the host. Its Button takes no checks, so
+Approve isn't disabled while invalid: each input shows its errors and the host refuses an invalid payload.
 
 ## What the prototype found
 
@@ -61,12 +81,12 @@ them. Any binding can be checked this way.
 
 Arrays of objects, `x-ui-sensitive` handling beyond the obscured TextField, `edited_needs_review`, live updates while
 the form is open, the MCP fallback (`InputRequiredResult` with the token in `requestState`), one-time token use,
-and a Chakra binding.
+and a way to disable Approve in the Chakra catalog.
 
 ## Demo
 
-`cd demo && npm install && npm run dev`, then open http://localhost:5173. The claim form is rendered by
-[a2ui-chakra](https://github.com/jwcarman/a2ui-chakra)'s basic catalog. Submitting it sends the accept event to a
+`cd demo && npm install && npm run dev`, then open http://localhost:5173 (the Chakra catalog) or
+http://localhost:5173/?catalog=basic (the basic catalog, also rendered by a2ui-chakra). Submitting it sends the accept event to a
 small host (Vite middleware) that validates the payload and mints the token. "Agent submits approved payload" runs
 the tool. "Agent tries a different date" is refused, because the token doesn't match.
 

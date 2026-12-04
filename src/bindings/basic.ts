@@ -11,10 +11,9 @@ import {
   type Encoding,
 } from "../binding.js";
 import type { FieldNode, FormTree } from "../types.js";
+import { constraintChecks, type Check } from "./checks.js";
 
 export const BASIC_CATALOG_ID = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json";
-
-type Check = { condition: Record<string, unknown>; message: string };
 
 const INTEGER_PATTERN = "^-?[0-9]+$";
 const NUMBER_PATTERN = "^-?[0-9]+(\\.[0-9]+)?$";
@@ -135,30 +134,16 @@ function field(node: FieldNode, ctx: BindingContext, props: Record<string, unkno
   return withCaption(node, ctx, id);
 }
 
-/** The schema's constraints as A2UI checks, so the client validates as the user types. */
 function fieldChecks(node: FieldNode, ctx: BindingContext): Check[] {
-  const value = bound(ctx, node);
-  const checks: Check[] = [];
-  const call = (name: string, args: Record<string, unknown>, message: string) =>
-    checks.push({ condition: { "@call": name, args: { value, ...args } }, message });
-  const { schema } = node;
-  if (node.required && node.kind !== "toggle") call("required", {}, `${node.label} is required.`);
-  if (node.kind === "text" || node.kind === "date") {
-    const length = {
-      ...(typeof schema.minLength === "number" ? { min: schema.minLength } : {}),
-      ...(typeof schema.maxLength === "number" ? { max: schema.maxLength } : {}),
-    };
-    if (Object.keys(length).length > 0) call("length", length, lengthMessage(node.label, length));
-    if (typeof schema.pattern === "string") call("regex", { pattern: schema.pattern }, `${node.label} isn't in the expected format.`);
-    if (node.kind === "text" && node.variant === "email") call("email", {}, `${node.label} must be an email address.`);
-  }
-  if (node.kind === "number" && slider(node)) {
-    // A Slider's own min and max bound the handle; the check states them as the schema's bounds.
-    call("numeric", { min: schema.minimum, max: schema.maximum }, `${node.label} must be ${String(schema.minimum)} to ${String(schema.maximum)}.`);
-  }
+  const path = ctx.path(node.pointer);
+  const checks = constraintChecks(node, path, { numeric: slider(node) });
   if (node.kind === "number" && !slider(node)) {
+    // The basic catalog's number input holds a string, so the range can't be checked; its shape can.
     const pattern = node.integer ? INTEGER_PATTERN : NUMBER_PATTERN;
-    call("regex", { pattern }, `${node.label} must be ${node.integer ? "a whole number" : "a number"}.`);
+    checks.push({
+      condition: { "@call": "regex", args: { value: { "@path": path }, pattern } },
+      message: `${node.label} must be ${node.integer ? "a whole number" : "a number"}.`,
+    });
   }
   return checks;
 }
@@ -173,12 +158,6 @@ function approveChecks(tree: FormTree, ctx: BindingContext): Check[] {
   };
   visit(tree.fields);
   return all;
-}
-
-function lengthMessage(label: string, length: { min?: number; max?: number }): string {
-  if (length.min !== undefined && length.max !== undefined) return `${label} must be ${length.min} to ${length.max} characters.`;
-  if (length.min !== undefined) return `${label} must be at least ${length.min} characters.`;
-  return `${label} must be at most ${length.max} characters.`;
 }
 
 /** Provenance under a field: where the value came from, and a nudge when the agent guessed. */

@@ -4,6 +4,7 @@ export { renderForm, decodePayload } from "./render.js";
 export { acceptSubmission, confirmationToken, verifyConfirmation, canonicalJson } from "./confirm.js";
 export { ACCEPT_EVENT, DECLINE_EVENT, CANCEL_EVENT, PAYLOAD_PATH } from "./binding.js";
 export { basicBinding, BASIC_CATALOG_ID } from "./bindings/basic.js";
+export { chakraBinding } from "./bindings/chakra.js";
 export { ElicitationSchemaError } from "./types.js";
 export type { Binding, BindingContext, Encoding, SurfaceComponent } from "./binding.js";
 export type { CheckOptions, CheckedSchema } from "./checkSchema.js";

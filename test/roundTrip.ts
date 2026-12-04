@@ -2,11 +2,11 @@
 // schema the form was rendered from. Nothing may be invented; what the client can't check is listed, because the host
 // must enforce it.
 import { surfaceSchema, type CatalogDocument, type SurfaceComponent } from "@jwcarman/a2ui-surface-schema";
-import { basicBinding, buildFormTree, checkElicitationSchema, renderForm, type JsonSchema, type Meta } from "../src";
+import { basicBinding, buildFormTree, checkElicitationSchema, renderForm, type Binding, type JsonSchema, type Meta } from "../src";
 import { fields } from "../src/render";
 import basic from "./fixtures/basic-catalog.json";
 
-const catalog = basic as unknown as CatalogDocument;
+const basicCatalog = basic as unknown as CatalogDocument;
 const CONSTRAINTS = ["minLength", "maxLength", "pattern", "format", "minimum", "maximum", "multipleOf", "minItems", "maxItems"];
 
 function schemaAt(schema: JsonSchema, pointer: string): JsonSchema | undefined {
@@ -17,8 +17,14 @@ function schemaAt(schema: JsonSchema, pointer: string): JsonSchema | undefined {
   return current;
 }
 
-export function roundTrip(schema: JsonSchema, values: Record<string, unknown>, meta: Meta = {}) {
-  const form = renderForm({ schema, values, meta, summary: "s" }, basicBinding);
+export function roundTrip(
+  schema: JsonSchema,
+  values: Record<string, unknown>,
+  meta: Meta = {},
+  binding: Binding = basicBinding,
+  catalog: CatalogDocument = basicCatalog,
+) {
+  const form = renderForm({ schema, values, meta, summary: "s" }, binding);
   const derived = surfaceSchema(catalog, form.components as unknown as SurfaceComponent[]);
   const held = (derived.events.accept?.properties as Record<string, JsonSchema>).payload as JsonSchema;
   const tree = buildFormTree({ schema: checkElicitationSchema(schema).schema, values, meta, summary: "s" });
@@ -28,7 +34,7 @@ export function roundTrip(schema: JsonSchema, values: Record<string, unknown>, m
   for (const field of fields(tree.fields)) {
     if (field.kind === "locked") continue;
     const surface = schemaAt(held, field.pointer);
-    const expected = basicBinding.encoding?.(field)?.schema ?? { type: field.schema.type };
+    const expected = binding.encoding?.(field)?.schema ?? { type: field.schema.type };
     if (surface?.type !== expected.type) mismatches.push(`${field.pointer}: ${String(surface?.type)} != ${String(expected.type)}`);
     for (const keyword of CONSTRAINTS) {
       if (surface?.[keyword] !== undefined && surface[keyword] !== field.schema[keyword] && keyword !== "pattern") {
