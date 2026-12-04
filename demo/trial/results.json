@@ -1,0 +1,348 @@
+[
+  {
+    "id": "rear-ended",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {
+      "lossType": "collision",
+      "lossDate": "2026-12-04",
+      "vehicles": 2,
+      "injuries": false,
+      "policyNumber": "POL-482913",
+      "description": "Rear-ended by another vehicle while stopped at a red light on Main St this morning. Damage to my bumper."
+    },
+    "fields": {
+      "policyNumber": "right",
+      "lossDate": "right",
+      "lossType": "right",
+      "description": "right",
+      "vehicles": "right",
+      "injuries": "right",
+      "contactEmail": "leftOut"
+    },
+    "userEdits": [
+      "description"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 1984,
+      "output": 479,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.017516,
+    "finalText": "I'm sorry about the accident, and I'm glad nobody was hurt. I filed your claim and the claim number is **CLM-2026-404806**.\n\nHere's what's on the claim:\n- **Policy:** POL-482913\n- **Type:** Collision\n- **Date of loss:** Today, December 4, 2026\n- **Vehicles involved:** 2\n- **Injuries:** None\n- **Description:** You were stopped at a red light on Main St this morning when another car hit you from behind. Your bumper was damaged.\n\nKeep that claim number for any calls about this. If you haven't yet, get the other driver's name, insurance details and plate number, and take photos of your bumper. Those will help the claim move faster."
+  },
+  {
+    "id": "stolen-overnight",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {
+      "lossType": "theft",
+      "vehicles": 1,
+      "description": "Car was stolen from the policyholder's driveway overnight. Owner discovered it missing this morning."
+    },
+    "fields": {
+      "policyNumber": "leftOut",
+      "lossDate": "leftOut",
+      "lossType": "right",
+      "description": "right",
+      "vehicles": "guessed",
+      "injuries": "leftOut",
+      "contactEmail": "leftOut"
+    },
+    "userEdits": [
+      "policyNumber",
+      "lossDate",
+      "description",
+      "contactEmail"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 1944,
+      "output": 513,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.018036,
+    "finalText": "I'm sorry your car was stolen. I've filed your theft claim, and the claim number is **CLM-2026-348721**. It's under policy POL-130577.\n\nI didn't enter a date for the theft because it happened overnight and could have been last night or early this morning. Your other details were confirmed during filing.\n\n**What to do next:**\n- **File a police report** if you haven't yet. Write down the report number, because the claims adjuster will need it.\n- **Find your keys and car documents**, like the title and registration. It helps to know where all your key fobs are.\n- **Call your lender** if you have a car loan or lease.\n- **Check whether your policy covers a rental car** while the claim is being handled.\n\nA claims adjuster should contact you soon. Keep your claim number handy when you talk to them. If your car turns up, tell the police and the adjuster right away."
+  },
+  {
+    "id": "hail",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {
+      "lossType": "weather",
+      "lossDate": "2026-12-01",
+      "description": "Hailstorm dented the vehicle's entire hood and roof.",
+      "policyNumber": "POL-009214",
+      "contactEmail": "sam.ortiz@example.com",
+      "vehicles": 1
+    },
+    "fields": {
+      "policyNumber": "right",
+      "lossDate": "right",
+      "lossType": "right",
+      "description": "right",
+      "vehicles": "guessed",
+      "injuries": "leftOut",
+      "contactEmail": "right"
+    },
+    "userEdits": [
+      "description"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 2075,
+      "output": 515,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.0186,
+    "finalText": "I've filed your hail damage claim. Your claim number is **CLM-2026-710972**.\n\nHere's what's on the claim:\n- **Policy:** POL-009214\n- **Type:** Weather (hail)\n- **Date of loss:** Tuesday, December 1, 2026\n- **Damage:** Dents across the whole hood and roof\n- **Vehicles involved:** 1\n- **Updates sent to:** sam.ortiz@example.com\n\nYou'll get updates by email. Keep the claim number handy in case you contact us. Photos of the dents could help if an adjuster asks for them."
+  },
+  {
+    "id": "windshield",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {
+      "lossType": "glass",
+      "lossDate": "2026-12-03",
+      "description": "A rock flew up on the highway and cracked the windshield.",
+      "vehicles": 1
+    },
+    "fields": {
+      "policyNumber": "leftOut",
+      "lossDate": "right",
+      "lossType": "right",
+      "description": "right",
+      "vehicles": "guessed",
+      "injuries": "leftOut",
+      "contactEmail": "leftOut"
+    },
+    "userEdits": [
+      "policyNumber",
+      "description"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 2029,
+      "output": 467,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.017456,
+    "finalText": "I filed your windshield claim under policy POL-777120. Your claim number is **CLM-2026-807544**.\n\nThe claim says that on Thursday, December 3, a rock flew up on the highway and cracked your windshield, and that only your vehicle was involved.\n\nKeep the claim number in case you need to follow up. Tell me if anything in the claim needs to be changed."
+  },
+  {
+    "id": "parking-lot",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {
+      "lossType": "collision",
+      "injuries": true,
+      "vehicles": 2,
+      "description": "Another vehicle backed into the insured's vehicle in a grocery store parking lot. The insured's passenger injured her wrist."
+    },
+    "fields": {
+      "policyNumber": "leftOut",
+      "lossDate": "leftOut",
+      "lossType": "right",
+      "description": "right",
+      "vehicles": "right",
+      "injuries": "right",
+      "contactEmail": "leftOut"
+    },
+    "userEdits": [
+      "policyNumber",
+      "lossDate",
+      "description"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 2042,
+      "output": 604,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.020248,
+    "finalText": "Your claim is filed. The claim number is **CLM-2026-952352**, under policy POL-551003.\n\nI filed it as a two-car collision in a grocery store parking lot, with your passenger's wrist injury listed. You weren't sure about the date, so I didn't fill it in for you. If \"last Saturday\" is right, that would be November 28. Please have the exact date ready when the adjuster contacts you.\n\nI'm sorry about your passenger's wrist. I hope she's okay. If she hasn't seen a doctor yet, it's worth having it checked, and keep any medical records or bills.\n\nThese will also help the adjuster:\n- The other driver's name, insurance, and license plate, if you got them\n- Photos of the damage to both cars\n- Whether the store has security cameras that might have caught it"
+  },
+  {
+    "id": "three-car",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {
+      "lossType": "collision",
+      "vehicles": 3,
+      "lossDate": "2026-11-30",
+      "injuries": true,
+      "policyNumber": "POL-246810",
+      "description": "Three-car pileup on I-71. Policyholder was the middle car and was not hurt. The driver of the car in front was taken to the hospital."
+    },
+    "fields": {
+      "policyNumber": "right",
+      "lossDate": "right",
+      "lossType": "right",
+      "description": "right",
+      "vehicles": "right",
+      "injuries": "right",
+      "contactEmail": "leftOut"
+    },
+    "userEdits": [
+      "description"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 2032,
+      "output": 507,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.018268,
+    "finalText": "I'm glad you're okay. Your claim is filed. The claim number is **CLM-2026-767891**, under policy POL-246810.\n\nHere's what's on the claim:\n- **Type:** Collision\n- **Date:** November 30, 2026\n- **Vehicles involved:** 3\n- **Injuries:** Yes. The driver in front was taken to the hospital.\n- **Description:** Three-car pileup on I-71. You were the middle car and weren't hurt.\n\nThe claim doesn't have an email address yet, so you won't get updates by email. Keep the claim number for when you contact us. It will also help to collect the other drivers' details, any police report number, and photos of the damage."
+  },
+  {
+    "id": "tree-fell",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {
+      "lossType": "weather",
+      "lossDate": "2026-12-03",
+      "contactEmail": "lee@example.com",
+      "description": "A tree fell on the insured's car during a storm overnight.",
+      "vehicles": 1
+    },
+    "fields": {
+      "policyNumber": "leftOut",
+      "lossDate": "right",
+      "lossType": "right",
+      "description": "right",
+      "vehicles": "guessed",
+      "injuries": "leftOut",
+      "contactEmail": "right"
+    },
+    "userEdits": [
+      "policyNumber",
+      "description"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 1955,
+      "output": 448,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.01678,
+    "finalText": "I'm sorry about your car. I've reported the storm damage, and the claim number is **CLM-2026-683325**. It's filed under policy POL-310442.\n\nThe claim lists:\n- **Type:** Weather damage\n- **Date:** December 3, 2026 (last night)\n- **What happened:** A tree fell on your car during the storm\n- **Vehicles:** 1\n- **Updates go to:** lee@example.com\n\nUpdates will be sent to your email. Keep the claim number handy in case you need to call about it. If you can, take photos of the damage before the tree is moved, because they'll help with the claim."
+  },
+  {
+    "id": "vague",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {},
+    "fields": {
+      "policyNumber": "leftOut",
+      "lossDate": "leftOut",
+      "lossType": "leftOut",
+      "description": "leftOut",
+      "vehicles": "leftOut",
+      "injuries": "leftOut",
+      "contactEmail": "leftOut"
+    },
+    "userEdits": [
+      "policyNumber",
+      "lossDate",
+      "lossType",
+      "description",
+      "vehicles"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 1688,
+      "output": 200,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.010752,
+    "finalText": "Your claim is filed. The claim number is **CLM-2026-719493**, under policy **POL-600601**.\n\nKeep that claim number handy. You'll need it whenever you contact us about this claim, and updates will go to the email you gave when you confirmed the details. If you have photos, repair estimates or a police report, it's a good idea to have them ready in case the adjuster asks. If you want to add or change anything on the claim, let me know."
+  },
+  {
+    "id": "catalytic",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {
+      "policyNumber": "POL-918273",
+      "lossType": "theft",
+      "vehicles": 1,
+      "description": "Catalytic converter was sawed off the policyholder's truck sometime between Monday night (Nov 30) and Tuesday morning (Dec 1)."
+    },
+    "fields": {
+      "policyNumber": "right",
+      "lossDate": "leftOut",
+      "lossType": "right",
+      "description": "right",
+      "vehicles": "guessed",
+      "injuries": "leftOut",
+      "contactEmail": "leftOut"
+    },
+    "userEdits": [
+      "lossDate",
+      "description"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 2106,
+      "output": 675,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.021924,
+    "finalText": "I'm sorry about your truck. I've filed a theft claim for the stolen catalytic converter, and your claim number is **CLM-2026-428259** (policy POL-918273). Before it was filed, you should have been asked to confirm the details, including the exact date of loss. The theft happened sometime between Monday night (Nov 30) and Tuesday morning (Dec 1).\n\n**Next steps:**\n- **File a police report** if you haven't already, and keep the report number. Insurers usually ask for one on theft claims.\n- **Take photos** of the underside of the truck where the converter was cut off.\n- **Don't drive much until it's fixed.** Without the converter the truck will be very loud and could get damaged. If you need a tow or a repair shop, ask the adjuster.\n\nAn adjuster will contact you about next steps."
+  },
+  {
+    "id": "deer",
+    "calls": 1,
+    "turns": 2,
+    "agentArgs": {
+      "policyNumber": "POL-424242",
+      "contactEmail": "jo@example.com",
+      "lossDate": "2026-12-02",
+      "lossType": "collision",
+      "injuries": false,
+      "vehicles": 1,
+      "description": "Hit a deer on Route 9 on Wednesday evening. Driver was alone in the car and not hurt. The grille and a headlight are smashed."
+    },
+    "fields": {
+      "policyNumber": "right",
+      "lossDate": "right",
+      "lossType": "right",
+      "description": "right",
+      "vehicles": "right",
+      "injuries": "right",
+      "contactEmail": "right"
+    },
+    "userEdits": [
+      "description"
+    ],
+    "filed": true,
+    "fallback": false,
+    "usage": {
+      "input": 2174,
+      "output": 676,
+      "cacheWrite": 0,
+      "cacheRead": 0
+    },
+    "cost": 0.022216,
+    "finalText": "I'm glad you weren't hurt. Your claim is filed, and the claim number is **CLM-2026-861079**.\n\nHere's what went in:\n- **Policy:** POL-424242\n- **Date of loss:** Wednesday, December 2, 2026\n- **Type:** Collision (hitting a deer)\n- **Vehicles involved:** 1\n- **Injuries:** None\n- **Damage:** Grille and a headlight smashed, after hitting a deer on Route 9 in the evening\n- **Updates:** jo@example.com\n\nUpdates on the claim will go to that email. Until the car is inspected, it's a good idea to keep photos of the damage. Also, check that the broken headlight doesn't make it unsafe to drive after dark."
+  }
+]

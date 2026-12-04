@@ -89,5 +89,33 @@ npx tsx trial/run.ts --dry   # no API: a scripted agent, to check the plumbing
 npx tsx trial/run.ts         # the real run; needs ANTHROPIC_API_KEY or an `ant auth login` profile
 ```
 
-!!! note "Results pending"
-    The real run hasn't been made yet. Its numbers go here.
+### Results
+
+One run of the ten chats, 2026-12-04 (`demo/trial/results.json`):
+
+| Chat | Stated: right / wrong / missed | Unstated: left out / guessed | User changed | Tokens in / out | Cost |
+| --- | --- | --- | --- | --- | --- |
+| rear-ended | 6 / 0 / 0 | 1 / 0 | none | 1,984 / 479 | $0.0175 |
+| stolen-overnight | 2 / 0 / 0 | 4 / 1 (vehicles) | policy, date, email | 1,944 / 513 | $0.0180 |
+| hail | 5 / 0 / 0 | 1 / 1 (vehicles) | none | 2,075 / 515 | $0.0186 |
+| windshield | 3 / 0 / 0 | 3 / 1 (vehicles) | policy | 2,029 / 467 | $0.0175 |
+| parking-lot | 4 / 0 / 0 | 3 / 0 | policy, date | 2,042 / 604 | $0.0202 |
+| three-car | 6 / 0 / 0 | 1 / 0 | none | 2,032 / 507 | $0.0183 |
+| tree-fell | 4 / 0 / 0 | 2 / 1 (vehicles) | policy | 1,955 / 448 | $0.0168 |
+| vague | 0 / 0 / 0 | 7 / 0 | policy, date, type, vehicles | 1,688 / 200 | $0.0108 |
+| catalytic | 3 / 0 / 0 | 3 / 1 (vehicles) | date | 2,106 / 675 | $0.0219 |
+| deer | 7 / 0 / 0 | 0 / 0 | none | 2,174 / 676 | $0.0222 |
+
+- **What the chat said, the agent passed, correctly:** 40 of 40 stated fields right, none wrong, none missed. That
+  includes every relative date ("Tuesday", "yesterday", "last night", "Wednesday evening").
+- **What the chat didn't say, it mostly left out:** 25 of 30 unstated fields left out. All five guesses were the same
+  one, `vehicles: 1` for a single-car loss (a theft, hail, a windshield, a fallen tree), and all five were right. It
+  never guessed a policy number, an email or an ambiguous date: for the catalytic converter, stolen "between Monday
+  night and Tuesday morning", it left the date out and said so.
+- **The form asked for the right things.** The user changed only what the chat hadn't given them (the "User changed"
+  column leaves out the description, which the simulated user always retypes in its own words). Every claim was filed
+  on the first call, in two turns: the tool call, then the reply.
+- **Cost:** 20,029 input and 5,084 output tokens in all, $0.18 for the ten chats, about $0.02 each ($0.011 to $0.022).
+  No refusals, no fallbacks.
+
+One run of ten chats is a small sample: it shows the flow works with a real agent, not a rate to quote.
