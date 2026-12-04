@@ -85,8 +85,18 @@ and a way to disable Approve in the Chakra catalog.
 
 ## Demo
 
-`npm install && cd demo && npm install && npm run dev` (the root install is for the library the demo host runs), then open http://localhost:5173 (the Chakra catalog) or
-http://localhost:5173/?catalog=basic (the basic catalog, also rendered by a2ui-chakra). Submitting it sends the accept event to a
+`npm install && cd demo && npm install && npm run dev` (the root install is for the library the demo host runs), then open http://localhost:5173. Buttons at the top
+switch the kit that renders the same form:
+
+| Kit | Catalog | Binding |
+| --- | --- | --- |
+| [a2ui-chakra](https://github.com/jwcarman/a2ui-chakra) | its Chakra catalog | `chakraBinding` |
+| a2ui-chakra | the v1.0 basic catalog, through its adapters | `basicBinding` |
+| A2UI reference (`@a2ui/react` with web_core's basic catalog) | the v1.0 basic catalog | `basicBinding` |
+| [Material 3 Expressive](https://www.npmjs.com/package/@language-lit/material3-expressive-a2ui) (community) | the v1.0 basic catalog | `basicBinding` |
+
+Any renderer of the v1.0 basic catalog draws `basicBinding`'s output unchanged. Material 3 Expressive 0.3.0 declares
+`@a2ui/web_core` ^0.16.1, so the demo installs with `legacy-peer-deps` (demo/.npmrc) against 0.17; it renders and submits fine. Submitting it sends the accept event to a
 small host (Vite middleware) that validates the payload and mints the token. "Agent submits approved payload" runs
 the tool. "Agent tries a different date" is refused, because the token doesn't match.
 
