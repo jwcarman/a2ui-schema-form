@@ -25,7 +25,7 @@ export const basicBinding: Binding = {
         component: "TextField",
         label: node.label,
         value: bound(ctx, node),
-        variant: node.sensitive ? "obscured" : node.variant === "long" ? "longText" : "shortText",
+        variant: textFieldVariant(node),
       }),
     date: (node, ctx) =>
       field(node, ctx, {
@@ -104,7 +104,10 @@ export const basicBinding: Binding = {
 const NUMBER_AS_STRING: Encoding = {
   encode: (value) => (typeof value === "number" ? String(value) : ""),
   // Some renderers (a2ui-chakra's NumberInput) write a number even though the basic catalog declares a string.
-  decode: (value) => (typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : undefined),
+  decode: (value) => {
+    if (typeof value === "number") return value;
+    return typeof value === "string" && value.trim() !== "" ? Number(value) : undefined;
+  },
   schema: { type: "string" },
 };
 
@@ -239,4 +242,10 @@ function statusLine(tree: FormTree): string {
 function display(value: unknown): string {
   if (value === undefined || value === null) return "—";
   return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+/** The TextField variant for a text field: obscured when sensitive, else long or short. */
+function textFieldVariant(node: Extract<FieldNode, { kind: "text" }>): string {
+  if (node.sensitive) return "obscured";
+  return node.variant === "long" ? "longText" : "shortText";
 }

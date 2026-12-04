@@ -11,7 +11,8 @@
  */
 export function plainText(text: string): string {
   return text
-    .replace(/[\\`*_[\]<>]/g, "\\$&")
-    .replace(/\]\(/g, "]\\(")
-    .replace(/^(\s*)#/gm, "$1\\#");
+    .replace(/[\\`*_[\]<>]/g, String.raw`\$&`)
+    .replaceAll("](", String.raw`]\(`)
+    // Only spaces and tabs before the #: \s would also match newlines, and backtrack across every blank line.
+    .replace(/^([ \t]*)#/gm, String.raw`$1\#`);
 }

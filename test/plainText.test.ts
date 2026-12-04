@@ -24,6 +24,18 @@ describe("plainText", () => {
     expect(plainText("**now**")).not.toMatch(/\*\*(.+?)\*\*/);
   });
 
+  it("isn't a heading on any line, indented or not", () => {
+    for (const text of ["first\n# second", "first\n   # second", "first\r\n\t# second", "\n\n  ## third"]) {
+      expect(markdown.render(plainText(text))).not.toMatch(/<h[1-6]>/);
+    }
+  });
+
+  it("takes linear time on long runs of blank lines", () => {
+    const started = performance.now();
+    plainText(`${"\n ".repeat(20_000)}x`);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
   it("leaves ordinary punctuation alone, so renderers without escapes show it cleanly", () => {
     expect(plainText("Policy AU-12345678 (home). Q&A: 100% done!")).toBe("Policy AU-12345678 (home). Q&A: 100% done!");
   });

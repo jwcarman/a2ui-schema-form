@@ -136,27 +136,36 @@ class Checker {
     if (type !== undefined && (typeof type !== "string" || !TYPES.has(type))) {
       this.report("unsupportedType", `${at}/type`, `Type ${JSON.stringify(type)} isn't one of ${[...TYPES].join(", ")}.`);
     }
-    if (schema.writeOnly === true || schema.format === "password") {
+    this.checkFormat(schema, at);
+    this.checkChoices(schema, at);
+    const widget = schema["x-ui-widget"];
+    if (widget !== undefined && (typeof widget !== "string" || !WIDGETS.has(widget))) {
+      this.report("unknownWidget", `${at}/x-ui-widget`, `Widget ${JSON.stringify(widget)} isn't one of ${[...WIDGETS].join(", ")}.`);
+    }
+    if (schema.additionalProperties !== undefined && schema.additionalProperties !== false) {
+      this.report("unsupportedKeyword", `${at}/additionalProperties`, "A form has a fixed set of fields: additionalProperties may only be false.");
+    }
+  }
+
+  private checkFormat(schema: JsonSchema, at: string): void {
+    const format = schema.format;
+    if (schema.writeOnly === true || format === "password") {
       this.report(
         "credentialInForm",
         at,
         "A credential can't be asked for in a form (MCP 2026-07-28); collect it with URL mode elicitation instead.",
       );
-    } else if (schema.format !== undefined && !FORMATS.has(String(schema.format))) {
-      this.report("unsupportedFormat", `${at}/format`, `Format "${String(schema.format)}" isn't one of ${[...FORMATS].join(", ")}.`);
+    } else if (format !== undefined && (typeof format !== "string" || !FORMATS.has(format))) {
+      this.report("unsupportedFormat", `${at}/format`, `Format ${JSON.stringify(format)} isn't one of ${[...FORMATS].join(", ")}.`);
     }
-    if (schema.enum !== undefined && !(Array.isArray(schema.enum) && schema.enum.every((v) => typeof v === "string"))) {
+  }
+
+  private checkChoices(schema: JsonSchema, at: string): void {
+    if (schema.enum !== undefined && !isStrings(schema.enum)) {
       this.report("unsupportedChoice", `${at}/enum`, "An enum's values must be strings.");
     }
-    if (
-      schema.enumNames !== undefined &&
-      !(
-        Array.isArray(schema.enumNames) &&
-        Array.isArray(schema.enum) &&
-        schema.enumNames.length === schema.enum.length &&
-        schema.enumNames.every((v) => typeof v === "string")
-      )
-    ) {
+    const labelled = isStrings(schema.enumNames) && Array.isArray(schema.enum) && schema.enumNames.length === schema.enum.length;
+    if (schema.enumNames !== undefined && !labelled) {
       this.report("unsupportedChoice", `${at}/enumNames`, "enumNames must be strings, one label for each enum value.");
     }
     if (schema.oneOf !== undefined && !isTitledConsts(schema.oneOf)) {
@@ -164,12 +173,6 @@ class Checker {
     }
     if (schema.anyOf !== undefined && !isTitledConsts(schema.anyOf)) {
       this.report("unsupportedChoice", `${at}/anyOf`, "anyOf is only a list of labelled options: { const, title }.");
-    }
-    if (schema["x-ui-widget"] !== undefined && !WIDGETS.has(String(schema["x-ui-widget"]))) {
-      this.report("unknownWidget", `${at}/x-ui-widget`, `Widget "${String(schema["x-ui-widget"])}" isn't one of ${[...WIDGETS].join(", ")}.`);
-    }
-    if (schema.additionalProperties !== undefined && schema.additionalProperties !== false) {
-      this.report("unsupportedKeyword", `${at}/additionalProperties`, "A form has a fixed set of fields: additionalProperties may only be false.");
     }
   }
 
@@ -211,4 +214,8 @@ function asSchema(value: unknown): JsonSchema {
 
 function escape(name: string): string {
   return name.replaceAll("~", "~0").replaceAll("/", "~1");
+}
+
+function isStrings(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((v) => typeof v === "string");
 }

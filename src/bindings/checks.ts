@@ -6,8 +6,8 @@ import { fitsA2uiRegex } from "./a2uiRegex.js";
 export type Check = { condition: Record<string, unknown>; message: string };
 
 /** Matches what a number box may hold as text: digits, an optional fraction and an exponent, as JSON writes them. */
-export const INTEGER_PATTERN = "^-?[0-9]+([eE]\\+?[0-9]+)?$";
-export const NUMBER_PATTERN = "^-?[0-9]+(\\.[0-9]+)?([eE][-+]?[0-9]+)?$";
+export const INTEGER_PATTERN = String.raw`^-?[0-9]+([eE]\+?[0-9]+)?$`;
+export const NUMBER_PATTERN = String.raw`^-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?$`;
 
 export interface CheckOptions {
   /** Add a range check (`numeric`): for inputs that hold a number, or a number's text. */
@@ -16,38 +16,61 @@ export interface CheckOptions {
   numberText?: boolean;
 }
 
+/** Adds one check, calling the named basic-catalog function on the field's value. */
+type AddCheck = (name: string, args: Record<string, unknown>, message: string) => void;
+
 /** Checks for a field whose value is at `path`. */
 export function constraintChecks(node: FieldNode, path: string, options: CheckOptions): Check[] {
-  const value = { "@path": path };
   const checks: Check[] = [];
-  const call = (name: string, args: Record<string, unknown>, message: string) => {
+  const call = checkAdder(node, { "@path": path }, checks);
+  if (node.required && needsValue(node)) call("required", {}, `${node.label} is required.`);
+  if (node.kind === "text" || node.kind === "date") textChecks(node, call);
+  if (node.kind === "number") numberChecks(node, options, call);
+  return checks;
+}
+
+function checkAdder(node: FieldNode, value: { "@path": string }, checks: Check[]): AddCheck {
+  return (name, args, message) => {
     const condition = { "@call": name, args: { value, ...args } };
     // An optional field may be left empty, and an empty value is sent as missing. A check an empty value would fail
     // becomes "empty, or valid". Only those: a plain check is what a2ui-surface-schema reads back as a constraint.
     const optional = !node.required && name !== "required" && !passesWhenEmpty(name, args);
+    if (!optional) {
+      checks.push({ condition, message });
+      return;
+    }
     const empty = { "@call": "not", args: { value: { "@call": "required", args: { value } } } };
-    checks.push({ condition: optional ? { "@call": "or", args: { values: [empty, condition] } } : condition, message });
+    checks.push({ condition: { "@call": "or", args: { values: [empty, condition] } }, message });
   };
+}
+
+/**
+ * A checkbox always holds true or false, so "required" would only ever demand true. A required list is there even
+ * when empty, so it needs an item only when minItems says so (the client's "required" refuses an empty list).
+ */
+function needsValue(node: FieldNode): boolean {
+  if (node.kind === "choice" && node.multiple) return Number(node.schema.minItems ?? 0) >= 1;
+  return node.kind !== "toggle";
+}
+
+function textChecks(node: Extract<FieldNode, { kind: "text" | "date" }>, call: AddCheck): void {
   const { schema } = node;
-  // A checkbox always holds true or false, so "required" would only ever demand true. A required list is there even
-  // when empty, so it needs an item only when minItems says so (the client's "required" refuses an empty list).
-  const needsValue = node.kind === "choice" && node.multiple ? Number(schema.minItems ?? 0) >= 1 : node.kind !== "toggle";
-  if (node.required && needsValue) call("required", {}, `${node.label} is required.`);
-  if (node.kind === "text" || node.kind === "date") {
-    const length = bounds(schema.minLength, schema.maxLength);
-    if (length) call("length", length, rangeMessage(node.label, length, "characters"));
-    if (typeof schema.pattern === "string" && fitsA2uiRegex(schema.pattern)) call("regex", { pattern: schema.pattern }, `${node.label} isn't in the expected format.`);
-    if (node.kind === "text" && node.variant === "email") call("email", {}, `${node.label} must be an email address.`);
-  }
-  if (node.kind === "number" && options.numberText === true) {
+  const length = bounds(schema.minLength, schema.maxLength);
+  if (length) call("length", length, rangeMessage(node.label, length, "characters"));
+  if (typeof schema.pattern === "string" && fitsA2uiRegex(schema.pattern)) call("regex", { pattern: schema.pattern }, `${node.label} isn't in the expected format.`);
+  if (node.kind === "text" && node.variant === "email") call("email", {}, `${node.label} must be an email address.`);
+}
+
+function numberChecks(node: Extract<FieldNode, { kind: "number" }>, options: CheckOptions, call: AddCheck): void {
+  if (options.numberText === true) {
     const pattern = node.integer ? INTEGER_PATTERN : NUMBER_PATTERN;
-    call("regex", { pattern }, `${node.label} must be ${node.integer ? "a whole number" : "a number"}.`);
+    const what = node.integer ? "a whole number" : "a number";
+    call("regex", { pattern }, `${node.label} must be ${what}.`);
   }
-  if (node.kind === "number" && options.numeric) {
-    const range = bounds(schema.minimum, schema.maximum);
+  if (options.numeric) {
+    const range = bounds(node.schema.minimum, node.schema.maximum);
     if (range) call("numeric", range, rangeMessage(node.label, range, ""));
   }
-  return checks;
 }
 
 function passesWhenEmpty(name: string, args: Record<string, unknown>): boolean {

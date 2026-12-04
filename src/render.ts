@@ -2,7 +2,7 @@
 import { checkElicitationSchema } from "./checkSchema.js";
 import { buildFormTree, type FormRequest } from "./formTree.js";
 import { PAYLOAD_PATH, type Binding, type BindingContext, type SurfaceComponent } from "./binding.js";
-import type { FieldNode, FormNode, FormTree, JsonSchema } from "./types.js";
+import type { FieldNode, FormNode, FormTree } from "./types.js";
 
 export interface RenderedForm {
   tree: FormTree;
@@ -84,7 +84,7 @@ export function writePointer(document: Record<string, unknown>, pointer: string,
     if (typeof next !== "object" || next === null) current[token] = {};
     current = current[token] as Record<string, unknown>;
   }
-  current[parts[parts.length - 1] as string] = value;
+  current[parts.at(-1) as string] = value;
 }
 
 function tokens(pointer: string): string[] {
@@ -96,4 +96,4 @@ function componentId(pointer: string, suffix?: string): string {
   return suffix === undefined ? base : `${base}__${suffix}`;
 }
 
-export type { JsonSchema };
+export type { JsonSchema } from "./types.js";

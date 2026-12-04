@@ -126,8 +126,9 @@ export function canonicalJson(value: unknown): string {
   if (typeof value === "object" && value !== null) {
     const entries = Object.entries(value as Record<string, unknown>)
       .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(",")}}`;
+      .sort(([a], [b]) => byCodeUnits(a, b));
+    const members = entries.map(([k, v]) => JSON.stringify(k) + ":" + canonicalJson(v));
+    return `{${members.join(",")}}`;
   }
   return JSON.stringify(value);
 }
@@ -139,4 +140,10 @@ function sameValue(a: unknown, b: unknown): boolean {
 function toError(error: ErrorObject): { pointer: string; message: string } {
   const missing = error.keyword === "required" ? `/${String((error.params as { missingProperty: string }).missingProperty)}` : "";
   return { pointer: `${error.instancePath}${missing}`, message: error.message ?? error.keyword };
+}
+
+/** Orders strings by UTF-16 code units, like the default sort: not localeCompare, which would change every token. */
+function byCodeUnits(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
 }

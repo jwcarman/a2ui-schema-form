@@ -24,7 +24,7 @@ export function chakraBinding(catalogId: string): Binding {
       text: (node, ctx) =>
         input(node, ctx, {
           component: "TextField",
-          type: node.sensitive ? "password" : node.variant === "long" ? "multiline" : node.variant === "email" ? "email" : "text",
+          type: textFieldType(node),
         }),
       date: (node, ctx) => input(node, ctx, { component: "DateTimeInput", type: node.withTime ? "datetime" : "date" }),
       number: (node, ctx) =>
@@ -144,4 +144,12 @@ function button(ctx: BindingContext, id: string, label: string, variant: string,
 function display(value: unknown): string {
   if (value === undefined || value === null) return "";
   return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+/** The TextField type for a text field: obscured when sensitive, else by its variant. */
+function textFieldType(node: Extract<FieldNode, { kind: "text" }>): string {
+  if (node.sensitive) return "password";
+  if (node.variant === "long") return "multiline";
+  if (node.variant === "email") return "email";
+  return "text";
 }

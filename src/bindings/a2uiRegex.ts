@@ -13,30 +13,43 @@ const MAX_PATTERN_CODE_POINTS = 256;
 export function fitsA2uiRegex(pattern: string): boolean {
   if ([...pattern].length > MAX_PATTERN_CODE_POINTS) return false;
   let variable = 0;
-  for (let i = 0; i < pattern.length; i++) {
-    const c = pattern[i];
-    if (c === "\\") {
-      const next = pattern[i + 1];
-      // Unicode mode allows only these escapes (class shorthands, word boundaries, control characters, syntax).
-      if (next === undefined || !/[dDwWsSbBntrfv.\\/^$*+?()[\]{}|]/.test(next)) return false;
-      i++;
-    } else if (c === "[") {
-      const end = classEnd(pattern, i);
-      if (end < 0) return false;
-      i = end;
-    } else if (c === "(" || c === ")" || c === "|" || c === "]" || c === "}") {
-      return false;
-    } else if (c === "*" || c === "+" || c === "?") {
-      variable++;
-    } else if (c === "{") {
-      const quantifier = /^\{(\d+)(,(\d*))?\}/.exec(pattern.slice(i));
-      if (quantifier === null) return false;
-      if (quantifier[2] !== undefined && quantifier[3] !== quantifier[1]) variable++;
-      i += quantifier[0].length - 1;
-    }
+  let i = 0;
+  while (i < pattern.length) {
+    const token = readToken(pattern, i);
+    if (token === undefined) return false;
+    if (token.variable) variable++;
     if (variable > 1) return false;
+    i = token.next;
   }
   return true;
+}
+
+/** One piece of a pattern: where the next one starts, and whether it is a quantifier whose count varies. */
+type Token = { next: number; variable: boolean };
+
+/** Unicode mode allows only these escapes (class shorthands, word boundaries, control characters, syntax). */
+const ESCAPES = /[dDwWsSbBntrfv.\\/^$*+?()[\]{}|]/;
+/** Groups and alternation, and a `]` or `}` with nothing open. */
+const REFUSED = new Set(["(", ")", "|", "]", "}"]);
+
+/** The token at `i`, or undefined when it isn't plainly safe. */
+function readToken(pattern: string, i: number): Token | undefined {
+  const c = pattern[i] as string;
+  if (c === "\\") return ESCAPES.test(pattern[i + 1] ?? "") ? { next: i + 2, variable: false } : undefined;
+  if (c === "[") {
+    const end = classEnd(pattern, i);
+    return end < 0 ? undefined : { next: end + 1, variable: false };
+  }
+  if (c === "{") return braceQuantifier(pattern, i);
+  if (REFUSED.has(c)) return undefined;
+  return { next: i + 1, variable: c === "*" || c === "+" || c === "?" };
+}
+
+/** `{n}`, `{n,}` or `{n,m}` at `i`; it varies unless it is `{n}` or `{n,n}`. */
+function braceQuantifier(pattern: string, i: number): Token | undefined {
+  const quantifier = /^\{(\d+)(,(\d*))?\}/.exec(pattern.slice(i));
+  if (quantifier === null) return undefined;
+  return { next: i + quantifier[0].length, variable: quantifier[2] !== undefined && quantifier[3] !== quantifier[1] };
 }
 
 /**
@@ -48,24 +61,33 @@ function classEnd(pattern: string, start: number): number {
   if (pattern[i] === "^") i++;
   const first = i;
   let previous: string | undefined;
-  for (; i < pattern.length; i++) {
-    const c = pattern[i] as string;
-    if (c === "]") return i === first ? -1 : i;
-    if (c === "\\") {
-      if (!/[dDwWsS.\-\\\]\[^$*+?(){}|/]/.test(pattern[i + 1] ?? "")) return -1;
-      previous = undefined;
-      i++;
-    } else if (c === "-" && i !== first && pattern[i + 1] !== "]") {
-      // Inside a class, `-` is a range: allowed only between two letters or digits, in order.
-      const to = pattern[i + 1] ?? "";
-      if (previous === undefined || !/[A-Za-z0-9]/.test(to) || to < previous) return -1;
-      previous = undefined;
-      i++;
-    } else if (/[A-Za-z0-9._%+@ -]/.test(c)) {
-      previous = /[A-Za-z0-9]/.test(c) ? c : undefined;
-    } else {
-      return -1;
-    }
+  while (i < pattern.length) {
+    if (pattern[i] === "]") return i === first ? -1 : i;
+    const item = classItem(pattern, i, first, previous);
+    if (item === undefined) return -1;
+    i = item.next;
+    previous = item.previous;
   }
   return -1;
+}
+
+/** Escapes allowed inside a class. */
+const CLASS_ESCAPES = /[dDwWsS.\-\\\][^$*+?(){}|/]/;
+const ALPHANUMERIC = /[A-Za-z0-9]/;
+
+/**
+ * One item of a class at `i`: where the next starts, and the character a following `-` would range from. Undefined
+ * when the item isn't plainly safe.
+ */
+function classItem(pattern: string, i: number, first: number, previous: string | undefined): { next: number; previous: string | undefined } | undefined {
+  const c = pattern[i] as string;
+  if (c === "\\") return CLASS_ESCAPES.test(pattern[i + 1] ?? "") ? { next: i + 2, previous: undefined } : undefined;
+  if (c === "-" && i !== first && pattern[i + 1] !== "]") {
+    // Inside a class, `-` is a range: allowed only between two letters or digits, in order.
+    const to = pattern[i + 1] ?? "";
+    const forwards = previous !== undefined && ALPHANUMERIC.test(to) && to >= previous;
+    return forwards ? { next: i + 2, previous: undefined } : undefined;
+  }
+  if (/[A-Za-z0-9._%+@ -]/.test(c)) return { next: i + 1, previous: ALPHANUMERIC.test(c) ? c : undefined };
+  return undefined;
 }

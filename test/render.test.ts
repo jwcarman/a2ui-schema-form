@@ -85,7 +85,7 @@ describe("renderForm with the basic catalog", () => {
       { condition: { "@call": "length", args: { value: { "@path": "/payload/description" }, min: 20 } }, message: "Describe what happened must be at least 20 characters." },
     ]);
     const accept = form.components.find((component) => component.id === "form__accept");
-    expect((accept?.["@checks"] as unknown[]).length).toBe(6);
+    expect(accept?.["@checks"] as unknown[]).toHaveLength(6);
     expect(accept?.action).toEqual({ event: { name: "accept", context: { payload: { "@path": "/payload" } } } });
   });
 
