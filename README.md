@@ -85,7 +85,7 @@ and a way to disable Approve in the Chakra catalog.
 
 ## Demo
 
-`cd demo && npm install && npm run dev`, then open http://localhost:5173 (the Chakra catalog) or
+`npm install && cd demo && npm install && npm run dev` (the root install is for the library the demo host runs), then open http://localhost:5173 (the Chakra catalog) or
 http://localhost:5173/?catalog=basic (the basic catalog, also rendered by a2ui-chakra). Submitting it sends the accept event to a
 small host (Vite middleware) that validates the payload and mints the token. "Agent submits approved payload" runs
 the tool. "Agent tries a different date" is refused, because the token doesn't match.
