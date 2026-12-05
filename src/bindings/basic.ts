@@ -60,7 +60,7 @@ export const basicBinding: Binding = {
       const text = ctx.add({
         id: ctx.id(node.pointer, "value"),
         component: "Text",
-        text: plainText(`${node.label}: ${literal(node.value, "—")}`),
+        text: plainText(`${node.label}: ${literal(node.value, "—", node.sensitive)}`),
       });
       const row = ctx.add({ id: ctx.id(node.pointer), component: "Row", align: "center", children: [icon, text] });
       return withCaption(node, ctx, row);
@@ -222,7 +222,7 @@ function withCaption(node: FieldNode, ctx: BindingContext, id: string): string {
   const parts: string[] = [];
   if (node.meta.source === "inferred") parts.push("Agent's guess");
   if (node.defaulted) parts.push("Default");
-  if (node.meta.source === "inferred" && (node.meta.confidence ?? 1) < 0.6) parts.push("please check");
+  if (node.lowConfidence) parts.push("please check");
   if (node.meta.note !== undefined) parts.push(node.meta.note);
   if (parts.length === 0) return id;
   const caption = ctx.add({ id: ctx.id(node.pointer, "caption"), component: "Text", variant: "caption", text: plainText(parts.join(" · ")) });

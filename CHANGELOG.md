@@ -6,6 +6,26 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+- **A locked `x-ui-sensitive` value was sent to the client in the clear**, in the component that shows it. Both
+  bindings now show `••••••••` (always eight: the mask doesn't tell the length) and leave the value out; the host
+  restores it as before.
+
+### Changed
+
+- **`changed` compares with what the form showed**: an unset toggle that comes back `false`, or an unset multi-select
+  that comes back `[]`, is no longer listed as changed.
+- **"please check" follows `lowConfidence`**: both bindings hard-coded 0.6, and only for inferred values, so a custom
+  threshold changed the status strip but not the caption. `FieldNode` gains `lowConfidence`, set for any value whose
+  `confidence` is below the request's threshold, whatever its source.
+
+### Fixed
+
+- **A string with `anyOf` options is a choice**, as with `oneOf`, instead of free text.
+- **`canonicalJson` writes `undefined` in an array as `null`**, as JSON does, so `[undefined]` and `[]` no longer sign
+  alike.
+
 ## [0.2.0] - 2026-12-05
 
 ### Security

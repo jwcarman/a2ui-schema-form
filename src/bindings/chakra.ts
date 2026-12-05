@@ -50,7 +50,7 @@ export function chakraBinding(catalogId: string): Binding {
           id: ctx.id(node.pointer),
           component: "TextField",
           label: node.label,
-          value: literal(node.value, ""),
+          value: literal(node.value, "", node.sensitive),
           disabled: true,
           ...describe(node),
         }),
@@ -117,7 +117,7 @@ function describe(node: FieldNode): { description?: string } {
   const parts: string[] = [];
   if (node.description !== undefined) parts.push(node.description);
   if (node.meta.source === "inferred") parts.push("Agent's guess");
-  if (node.meta.source === "inferred" && (node.meta.confidence ?? 1) < 0.6) parts.push(PLEASE_CHECK);
+  if (node.lowConfidence) parts.push(PLEASE_CHECK);
   if (node.defaulted) parts.push("Default");
   if (node.meta.note !== undefined) parts.push(node.meta.note);
   return parts.length > 0 ? { description: parts.join(" · ") } : {};

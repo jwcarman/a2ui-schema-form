@@ -107,7 +107,13 @@ export function checkSubmission(request: SubmissionRequest): SubmissionResult {
   if (!validate(content)) {
     return { action: "invalid", errors: (validate.errors ?? []).map(toError) };
   }
-  const unchanged = (field: FieldNode) => sameValue(field.value, readPointer(content, field.pointer));
+  // Unchanged means as the form showed it: an unset toggle shows unchecked and comes back false, an unset multi-select
+  // comes back [], and neither is something the user changed.
+  const shown = (field: FieldNode) => {
+    const encoding = field.kind === "locked" ? undefined : request.binding.encoding?.(field);
+    return encoding ? encoding.decode(encoding.encode(field.value)) : field.value;
+  };
+  const unchanged = (field: FieldNode) => sameValue(shown(field), readPointer(content, field.pointer));
   const all = fields(tree.fields);
   const changed = all.filter((field) => !unchanged(field)).map((field) => field.pointer);
   const unreviewed = all
@@ -153,7 +159,8 @@ export function verifyConfirmation(secret: string | Buffer, token: string, actio
 
 /** JSON with object keys sorted, so equal payloads hash equally whatever order their keys arrived in. */
 export function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  // As JSON.stringify writes it, undefined in an array is null: [undefined] and [] must not sign alike.
+  if (Array.isArray(value)) return `[${value.map((item) => (item === undefined ? "null" : canonicalJson(item))).join(",")}]`;
   if (typeof value === "object" && value !== null) {
     const entries = Object.entries(value as Record<string, unknown>)
       .filter(([, v]) => v !== undefined)

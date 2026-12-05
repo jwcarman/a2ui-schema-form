@@ -34,11 +34,16 @@ export function plainText(text: string): string {
  * plain text would hide part of it (line breaks, leading, trailing or repeated spaces), and anything else as JSON. A
  * locked value's display is all the user approves.
  */
-export function literal(value: unknown, empty: string): string {
+export function literal(value: unknown, empty: string, sensitive = false): string {
   if (value === undefined || value === null) return empty;
+  // The component list goes to the client, so a sensitive value is never in it, not only hidden on screen. Always
+  // eight bullets: the mask doesn't tell its length either.
+  if (sensitive) return MASK;
   if (typeof value !== "string") return JSON.stringify(value);
   return /[\r\n\t]|^\s|\s$|\s\s/.test(value) ? JSON.stringify(value) : value;
 }
+
+export const MASK = "••••••••";
 
 /** Bold plain text, or nothing for none: `****` would be a horizontal rule. */
 export function bold(text: string): string {

@@ -52,7 +52,7 @@ const form: FormRequest = {
 | `meta` field | Effect |
 | --- | --- |
 | `source` | `user`, `inferred`, `lookup` or `missing`. Shown beside the field. |
-| `confidence` | 0 to 1. An inferred value below `lowConfidence` (default 0.6) counts as "to check". |
+| `confidence` | 0 to 1. A value below `lowConfidence` (default 0.6) counts as "to check", and its caption says "please check". |
 | `locked` | Shown read-only. The host keeps the prefilled value whatever comes back. On a section (an object), it locks every field inside, as `readOnly` does. A lock at a pointer the schema has no field or section at throws, so a typo can't leave a value editable. |
 | `note` | One short line on why: "From the policy on file". |
 
@@ -160,7 +160,7 @@ Beyond MCP: nested objects (rendered as sections), `pattern`, local `$ref`s (inl
 | `x-ui-widget` | `textarea`, `radio` or `select` |
 | `x-ui-order` | property order on an object |
 | `x-ui-group` | groups fields into a section |
-| `x-ui-sensitive` | an obscured input; the value is never echoed to the agent |
+| `x-ui-sensitive` | an obscured input; the value is never echoed to the agent. Locked, it shows as `••••••••`, and the value isn't in the components the client gets |
 | `x-ui-help` | help text under the field |
 
 Arrays of objects aren't rendered yet.

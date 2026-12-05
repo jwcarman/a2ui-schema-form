@@ -27,7 +27,7 @@ schema is outside the subset.
 | `title?` | defaults to the schema's `title`, then "Please confirm" |
 | `summary` | one or two sentences on what happens on approve |
 | `approveLabel?` | defaults to "Approve" |
-| `lowConfidence?` | inferred values below this count as "to check"; default 0.6 |
+| `lowConfidence?` | values with a `confidence` below this count as "to check", and are marked `lowConfidence`; default 0.6 |
 
 #### `checkElicitationSchema(schema, options?): CheckedSchema`
 
@@ -50,8 +50,8 @@ Turns the data model's payload back into the schema's types, undoing the binding
 For a tool confirmation. `request` is `{ form, binding, submitted, actionId, secret }`. Decodes, restores locked
 values, re-validates with Ajv and mints the token.
 
-- `{ action: "accept", content, changed, unreviewed, token }`: `changed` lists the pointers the user changed;
-  `unreviewed` lists the values to check (an agent's guess, a low-confidence value, a schema default) that came back
+- `{ action: "accept", content, changed, unreviewed, token }`: `changed` lists the pointers the user changed
+  (from what the form showed: an unset toggle that comes back `false` isn't changed); `unreviewed` lists the values to check (an agent's guess, a low-confidence value, a schema default) that came back
   unchanged, never a locked one. The host decides what to do with them.
 - `{ action: "invalid", errors }`: `errors` are `{ pointer, message }`.
 

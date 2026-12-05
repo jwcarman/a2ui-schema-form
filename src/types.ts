@@ -86,6 +86,8 @@ interface FieldBase {
   defaulted: boolean;
   /** What the form's status strip counts this field as. */
   status: FieldStatus;
+  /** Its confidence is below the request's `lowConfidence`: the bindings ask the user to check it. */
+  lowConfidence: boolean;
 }
 
 /**

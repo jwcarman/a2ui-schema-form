@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   basicBinding,
   buildFormTree,
+  canonicalJson,
   chakraBinding,
   checkElicitationSchema,
   checkSubmission,
@@ -286,5 +287,60 @@ describe("the re-review's follow-ups", () => {
     const number: JsonSchema = { type: "object", properties: { n: { type: "number" } } };
     expect(submit(number, { n: "1e-400" })).toMatchObject({ action: "invalid" });
     expect(submit(number, { n: "0.0e5" })).toMatchObject({ action: "accept", content: { n: 0 } });
+  });
+});
+
+describe("the review's minor findings", () => {
+  it("keeps a sensitive locked value out of the components, behind a mask of fixed length", () => {
+    const request = form(
+      { type: "object", properties: { ssn: { type: "string", title: "SSN", "x-ui-sensitive": true } } },
+      { values: { ssn: "123-45-6789" }, meta: { "/ssn": { locked: true } } },
+    );
+    for (const binding of [basicBinding, chakra]) {
+      expect(JSON.stringify(renderForm(request, binding).components)).not.toContain("123-45-6789");
+    }
+    expect(renderForm(request, basicBinding).components.find((c) => c.id === "ssn__value")?.text).toBe("SSN: ••••••••");
+    expect(renderForm(request, chakra).components.find((c) => c.id === "ssn")?.value).toBe("••••••••");
+    expect(checkSubmission({ form: request, binding: basicBinding, submitted: {} })).toMatchObject({ content: { ssn: "123-45-6789" } });
+  });
+
+  it("doesn't call a field changed that came back as the form showed it", () => {
+    const schema: JsonSchema = {
+      type: "object",
+      required: ["tags"],
+      properties: { agree: { type: "boolean" }, tags: { type: "array", items: { enum: ["a", "b"] } }, note: { type: "string" } },
+    };
+    for (const binding of [basicBinding, chakra]) {
+      expect(checkSubmission({ form: form(schema), binding, submitted: { agree: false, tags: [], note: "" } })).toMatchObject({
+        action: "accept",
+        content: { agree: false, tags: [] },
+        changed: [],
+      });
+      expect(checkSubmission({ form: form(schema), binding, submitted: { agree: true, tags: ["a"], note: "hi" } })).toMatchObject({
+        changed: ["/agree", "/tags", "/note"],
+      });
+    }
+  });
+
+  it("asks to check a value below the request's lowConfidence, whatever its source", () => {
+    const request = (lowConfidence: number) =>
+      form(
+        { type: "object", properties: { city: { type: "string" } } },
+        { values: { city: "Columbus" }, meta: { "/city": { source: "lookup", confidence: 0.8 } }, lowConfidence },
+      );
+    expect(renderForm(request(0.9), basicBinding).components.find((c) => c.id === "city__caption")?.text).toBe("please check");
+    expect(renderForm(request(0.9), chakra).components.find((c) => c.id === "city")?.description).toBe("please check");
+    expect(renderForm(request(0.5), basicBinding).components.find((c) => c.id === "city__caption")).toBeUndefined();
+    expect(buildFormTree(request(0.9)).fields[0]).toMatchObject({ status: "toCheck", lowConfidence: true });
+  });
+
+  it("draws a string with anyOf options as a choice", () => {
+    const tree = buildFormTree(form({ type: "object", properties: { size: { type: "string", anyOf: [{ const: "s", title: "Small" }, { const: "l", title: "Large" }] } } }));
+    expect(tree.fields[0]).toMatchObject({ kind: "choice", multiple: false, options: [{ value: "s", label: "Small" }, { value: "l", label: "Large" }] });
+  });
+
+  it("signs [undefined] as [null], as JSON writes it, not as []", () => {
+    expect(canonicalJson([undefined])).toBe("[null]");
+    expect(canonicalJson([undefined])).not.toBe(canonicalJson([]));
   });
 });

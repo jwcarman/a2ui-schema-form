@@ -104,6 +104,7 @@ class Walker {
       value: initial,
       defaulted,
       status,
+      lowConfidence: (meta.confidence ?? 1) < this.lowConfidence,
       pointer,
       label,
       required,
@@ -131,7 +132,7 @@ function leaf(schema: JsonSchema): { kind: FieldNode["kind"] } & Record<string, 
   if (schema.type === "array") {
     return { kind: "choice", multiple: true, options: options((schema.items ?? {}) as JsonSchema) };
   }
-  if (Array.isArray(schema.enum) || Array.isArray(schema.oneOf)) {
+  if (Array.isArray(schema.enum) || Array.isArray(schema.oneOf) || Array.isArray(schema.anyOf)) {
     return { kind: "choice", multiple: false, options: options(schema) };
   }
   if (schema.format === "date" || schema.format === "date-time") return { kind: "date", withTime: schema.format === "date-time" };
