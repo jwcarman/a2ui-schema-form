@@ -73,6 +73,7 @@ jobs:
           fi
       - run: npm ci --ignore-scripts
       # Packed once: the tarball npm publishes is the one attached to the release, byte for byte.
+      # The path starts with ./: npm reads dist-release/<name>.tgz as a GitHub owner/repo shorthand.
       - name: Pack
         id: pack
         env:
@@ -80,7 +81,7 @@ jobs:
         run: |
           npm version "${RELEASE_TAG#v}" --no-git-tag-version --allow-same-version
           mkdir dist-release
-          echo "tarball=dist-release/$(npm pack --pack-destination dist-release --silent)" >> "$GITHUB_OUTPUT"
+          echo "tarball=./dist-release/$(npm pack --pack-destination dist-release --silent)" >> "$GITHUB_OUTPUT"
       - name: Publish
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
