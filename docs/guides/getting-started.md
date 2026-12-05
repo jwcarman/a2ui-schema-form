@@ -135,8 +135,16 @@ if (!verifyConfirmation(secret, token, "claims.create_fnol", payload)) {
 Change anything (a date, a key's value, the action id) and it returns `false`. Key order doesn't matter: the JSON is
 canonical.
 
-!!! note "Not done yet"
-    Tokens aren't one-time yet: a host that needs that should record used tokens itself.
+!!! warning "A token can be used again"
+    A token proves the user approved this payload for this action. It doesn't expire, and nothing stops the same
+    token running the same payload twice: it carries no nonce and no time. Where running twice matters (filing a
+    claim, paying), make it one-time on the host:
+
+    - **Bind it to one request.** Put an id the host made for this confirmation into the action id, such as
+      `claims.create_fnol#7f3c…`, both when minting and when verifying. A token from another confirmation then
+      fails.
+    - **Spend it.** Record each token when its tool runs (in the store the host already uses, with the time) and
+      refuse one already recorded. Drop records older than the confirmation could live.
 
 ## What the subset covers
 

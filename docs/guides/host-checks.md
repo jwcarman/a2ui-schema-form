@@ -56,3 +56,5 @@ errors, and the host refuses an invalid payload with `{ action: "invalid", error
 4. On `accept`, look at `unreviewed`: agent guesses the user approved without changing. A valid form isn't a reviewed
    one. Decide whether to accept them, warn, or ask again.
 5. For a tool confirmation, call `verifyConfirmation` right before the tool runs, with the payload actually being run.
+   A token doesn't expire and can be used again: where running twice matters, bind it to one request and spend it
+   (see [Verify before running](getting-started.md#4-verify-before-running)).

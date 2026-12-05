@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Security
 
 Found by a review of 0.1.0; upgrade if a schema, a renderer or an agent you don't control reaches this library.
