@@ -1,4 +1,6 @@
-<img src="https://jwcarman.github.io/a2ui-schema-form/assets/favicon.svg" alt="" width="64" height="64" align="right">
+<p align="center">
+  <img src="https://jwcarman.github.io/a2ui-schema-form/assets/favicon.svg" alt="a2ui-schema-form logo" width="160">
+</p>
 
 # a2ui-schema-form
 
