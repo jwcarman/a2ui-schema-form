@@ -127,7 +127,11 @@ function componentIds(): (pointer: string) => string {
     // Trimmed, so "_" + "_2" can't make a "__"; a name with no Latin letters or digits at all is "field".
     const base = pointer.slice(1).replaceAll(/[^A-Za-z0-9]+/g, "_").replace(/^_/, "").replace(/_$/, "") || "field";
     let id = base;
-    for (let n = 2; taken.has(id); n++) id = `${base}_${n}`;
+    let n = 1;
+    while (taken.has(id)) {
+      n++;
+      id = `${base}_${n}`;
+    }
     taken.add(id);
     byPointer.set(pointer, id);
     return id;

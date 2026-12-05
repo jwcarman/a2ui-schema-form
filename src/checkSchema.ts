@@ -45,6 +45,8 @@ const KEYWORDS = new Set([
 const TYPES = new Set(["string", "number", "integer", "boolean", "object", "array"]);
 const FORMATS = new Set(["date", "date-time", "email", "uri"]);
 const WIDGETS = new Set(["textarea", "radio", "select"]);
+/** Keywords that are dropped without a word: they don't change the form ($defs are inlined where referenced). */
+const IGNORED = new Set(["$defs", "$schema", "$id", "$comment"]);
 /** Keywords that describe a value without constraining it: beside a `$ref`, they replace the target's. */
 const ANNOTATIONS = new Set(["title", "description", "default", "examples", "readOnly", "writeOnly", "$comment"]);
 
@@ -125,9 +127,23 @@ class Checker {
       const target = this.target(ref as string, at, refs);
       return target === undefined ? {} : this.node(this.merge(target, siblings, ref as string, at), at, [...refs, ref as string]);
     }
+    const out = this.keywords(schema, at);
+    this.checkLeaf(out, at);
+    if (isObject(out.properties)) {
+      out.properties = this.properties(out.properties, at, refs);
+      this.checkOrder(out, at);
+    }
+    this.checkRequired(out, at);
+    if (isObject(out.items)) out.items = this.node(out.items, `${at}/items`, refs);
+    if (out.type === "array") this.checkArray(out, at);
+    return out;
+  }
+
+  /** The keywords of the subset whose values are of the right kind; every other one is reported and left out. */
+  private keywords(schema: JsonSchema, at: string): JsonSchema {
     const out: JsonSchema = {};
     for (const [keyword, value] of Object.entries(schema)) {
-      if (keyword === "$defs" || keyword === "$schema" || keyword === "$id" || keyword === "$comment") continue;
+      if (IGNORED.has(keyword)) continue;
       if (!KEYWORDS.has(keyword)) {
         // Other vendors' x- keywords (MCP's x-mcp-header) don't change the form. Unknown x-ui- ones are typos.
         if (!keyword.startsWith("x-") || keyword.startsWith("x-ui-")) {
@@ -142,28 +158,25 @@ class Checker {
       }
       out[keyword] = value;
     }
-    this.checkLeaf(out, at);
-    if (isObject(out.properties)) {
-      const properties: Record<string, JsonSchema> = {};
-      for (const [name, property] of Object.entries(out.properties)) {
-        const where = `${at}/properties/${escape(name)}`;
-        if (name === "__proto__") {
-          // Assigning it would set an object's prototype, not add a key: the form, the payload and Ajv would disagree.
-          this.report("reservedName", where, `"__proto__" can't be a property name: JavaScript objects treat it specially.`);
-          continue;
-        }
-        if (!isObject(property)) {
-          // `true` allows any value and `false` none: neither says what field to draw.
-          this.report("notASchema", where, `Property "${name}" is ${JSON.stringify(property)}, not a schema: give it a type.`);
-        }
-        properties[name] = this.node(asSchema(property), where, refs);
+    return out;
+  }
+
+  /** Each property's schema, checked; a `__proto__` property is reported and left out. */
+  private properties(properties: Record<string, unknown>, at: string, refs: string[]): Record<string, JsonSchema> {
+    const out: Record<string, JsonSchema> = {};
+    for (const [name, property] of Object.entries(properties)) {
+      const where = `${at}/properties/${escape(name)}`;
+      if (name === "__proto__") {
+        // Assigning it would set an object's prototype, not add a key: the form, the payload and Ajv would disagree.
+        this.report("reservedName", where, `"__proto__" can't be a property name: JavaScript objects treat it specially.`);
+        continue;
       }
-      out.properties = properties;
-      this.checkOrder(out, at);
+      if (!isObject(property)) {
+        // `true` allows any value and `false` none: neither says what field to draw.
+        this.report("notASchema", where, `Property "${name}" is ${JSON.stringify(property)}, not a schema: give it a type.`);
+      }
+      out[name] = this.node(asSchema(property), where, refs);
     }
-    this.checkRequired(out, at);
-    if (isObject(out.items)) out.items = this.node(out.items, `${at}/items`, refs);
-    if (out.type === "array") this.checkArray(out, at);
     return out;
   }
 
