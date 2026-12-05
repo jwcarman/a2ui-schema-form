@@ -6,15 +6,19 @@
 
 # a2ui-schema-form
 
+[![npm](https://img.shields.io/npm/v/@jwcarman/a2ui-schema-form)](https://www.npmjs.com/package/@jwcarman/a2ui-schema-form)
 [![Docs](https://img.shields.io/badge/docs-jwcarman.github.io-3a4bc7)](https://jwcarman.github.io/a2ui-schema-form/)
 [![Live demo](https://img.shields.io/badge/live-demo-3a4bc7)](https://jwcarman.github.io/a2ui-schema-form/demo/)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 [![CI](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/ci.yml/badge.svg)](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/github-code-scanning/codeql)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jwcarman/a2ui-schema-form/badge)](https://scorecard.dev/viewer/?uri=github.com/jwcarman/a2ui-schema-form)
+
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-schema-form&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-schema-form)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-schema-form&metric=coverage)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-schema-form)
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-schema-form&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-schema-form)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jwcarman/a2ui-schema-form/badge)](https://scorecard.dev/viewer/?uri=github.com/jwcarman/a2ui-schema-form)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 [![A2UI v1.0](https://img.shields.io/badge/A2UI-v1.0-6f42c1)](https://a2ui.org)
 [![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-6f42c1)](https://modelcontextprotocol.io)
 
