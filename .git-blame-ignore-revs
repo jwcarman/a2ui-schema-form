@@ -1,0 +1,3 @@
+# Formatting-only commits, for git blame --ignore-revs-file (GitHub reads this file).
+# Format with Prettier
+440e65a478319fe190597931293e2571c1fadddb
