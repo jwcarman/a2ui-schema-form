@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="https://jwcarman.github.io/a2ui-schema-form/assets/favicon.svg" alt="a2ui-schema-form logo" width="160">
+  <a href="https://jwcarman.github.io/a2ui-schema-form/">
+    <img src="https://jwcarman.github.io/a2ui-schema-form/assets/favicon.svg" alt="a2ui-schema-form logo" width="160">
+  </a>
 </p>
 
 # a2ui-schema-form
