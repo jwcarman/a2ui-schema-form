@@ -12,7 +12,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 [![CI](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/ci.yml/badge.svg)](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/github-code-scanning/codeql)
+[![CodeQL](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/codeql.yml/badge.svg)](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jwcarman/a2ui-schema-form/badge)](https://scorecard.dev/viewer/?uri=github.com/jwcarman/a2ui-schema-form)
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-schema-form&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-schema-form)
