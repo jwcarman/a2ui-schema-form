@@ -79,7 +79,7 @@ class Walker {
       }
       let section = groups.get(group);
       if (section === undefined) {
-        section = { kind: "section", pointer: `${pointer}#${group}`, label: group, children: [] };
+        section = { kind: "section", pointer: `${pointer}#${group}`, label: group, required: false, children: [] };
         groups.set(group, section);
         nodes.push(section);
       }
@@ -94,7 +94,7 @@ class Walker {
     const meta = (Object.hasOwn(this.meta, pointer) ? this.meta[pointer] : undefined) ?? {};
     const locked = lockedAbove || meta.locked === true || schema.readOnly === true;
     if (schema.type === "object") {
-      return { kind: "section", pointer, label, children: this.object(schema, value, pointer, locked) };
+      return { kind: "section", pointer, label, required, children: this.object(schema, value, pointer, locked) };
     }
     const defaulted = value === undefined && schema.default !== undefined;
     const initial = defaulted ? schema.default : value;
@@ -151,7 +151,7 @@ function options(schema: JsonSchema): ChoiceOption[] {
 
 function fieldOrder(schema: JsonSchema, properties: Record<string, JsonSchema>): string[] {
   const order = Array.isArray(schema["x-ui-order"]) ? (schema["x-ui-order"] as string[]) : [];
-  const named = order.filter((name) => Object.hasOwn(properties, name));
+  const named = [...new Set(order)].filter((name) => Object.hasOwn(properties, name));
   return [...named, ...Object.keys(properties).filter((name) => !named.includes(name))];
 }
 

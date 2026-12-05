@@ -24,6 +24,7 @@ export type Meta = Record<string, ValueMeta>;
 export type SchemaProblemCode =
   | "notAnObject"
   | "notASchema"
+  | "invalidValue"
   | "reservedName"
   | "unsupportedKeyword"
   | "unsupportedType"
@@ -32,10 +33,12 @@ export type SchemaProblemCode =
   | "externalRef"
   | "unknownRef"
   | "recursiveRef"
+  | "refConflict"
   | "credentialInForm"
   | "unknownWidget"
   | "orderNotAList"
-  | "orderUnknownProperty";
+  | "orderUnknownProperty"
+  | "requiredUnknownProperty";
 
 export interface SchemaProblem {
   code: SchemaProblemCode;
@@ -104,6 +107,8 @@ export interface SectionNode {
   kind: "section";
   pointer: string;
   label: string;
+  /** An object its parent requires: submitted as `{}` even when every field in it is left empty. False for an x-ui-group. */
+  required: boolean;
   children: FormNode[];
 }
 

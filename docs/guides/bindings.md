@@ -53,6 +53,17 @@ labels, notes, values shown as literals) is escaped first, so a server's message
 emphasis the user would take for the host's own. Material 3 Expressive's parser ignores backslash escapes inside
 `[text](url)`, so `](` is broken too.
 
+It is also put on one line, each line trimmed: every Markdown block (a heading, a `===` underline, a list, a quote, a
+code block, a table) starts a line, and a blank line would break out of a binding's `**…**`. Markdown shows a single
+line break as a space anyway, so only paragraph breaks are lost.
+
+## Component ids
+
+A field's components are named after its pointer: `/location/city` is `location_city`, its caption
+`location_city__caption`. When two pointers read the same (`/a-b` and `/a_b`, two names with no Latin letters, a
+property and an `x-ui-group` of one name) or a pointer reads as the frame's `root` or `form`, the later one in form
+order gets `_2`, `_3`. A base never holds `__`, so a suffixed id is never another field's.
+
 ## Writing a binding
 
 A binding is a plain object:

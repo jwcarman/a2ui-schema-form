@@ -23,11 +23,36 @@ Found by a review of 0.1.0; upgrade if a schema, a renderer or an agent you don'
   what the user typed was accepted. A lock (or `readOnly`) on a section now locks every field in it, and a lock at a
   pointer the schema has no field or section at throws instead of being ignored.
 
+- **Markdown blocks got through plain text**: a summary of `"Pay $5\n==="` showed as a heading, and lists, quotes,
+  code blocks, tables and strikethrough rendered too. Text from a schema, a server or an agent is now put on one line
+  (each line trimmed) before it is escaped, and `~` and a leading `-`, `+` or `1.` are escaped as well.
+
 ### Changed
 
-- **Two schema mistakes are now reported instead of passed over**, so a schema that rendered in 0.1.0 may be refused:
-  a property that is `true` or `false` rather than a schema (`notASchema`; 0.1.0 drew `true` as an unchecked text
-  box), and an `x-ui-order` that isn't a list of property names (`orderNotAList`; 0.1.0 ignored it).
+- **Schema mistakes are now reported instead of passed over**, so a schema that rendered in 0.1.0 may be refused:
+  - a property that is `true` or `false` rather than a schema (`notASchema`; 0.1.0 drew `true` as an unchecked text
+    box);
+  - an `x-ui-order` that isn't a list of property names (`orderNotAList`; 0.1.0 ignored it);
+  - a keyword's value of the wrong kind, such as `pattern: "("`, `required: "a"`, `minLength: "5"`, `multipleOf: 0` or
+    `enum: []` (`invalidValue`; 0.1.0 rendered the form, then threw from Ajv when the user submitted);
+  - a `required` name with no property (`requiredUnknownProperty`; the form could never be submitted);
+  - a constraint beside a `$ref` that contradicts the target's (`refConflict`).
+- **Keywords beside a `$ref` apply**, as in 2020-12: 0.1.0 dropped them, so `{ $ref, maxLength: 3, readOnly: true }`
+  became an editable string with no limit, and the host validated against a laxer schema than the tool's.
+- **`checkElicitationSchema` reports a schema that isn't an object** (`null`, say) as `notAnObject` instead of
+  throwing a `TypeError`.
+
+### Fixed
+
+- **Component ids no longer collide**: a property named `root` or `form`, `a-b` beside `a_b`, two names with no Latin
+  letters, or a property and an `x-ui-group` of one name made `renderForm` throw. The later one now gets `_2`, `_3`;
+  ids that didn't collide are unchanged, except that a name's leading and trailing `_` are dropped. A name
+  `x-ui-order` lists twice is drawn once.
+- **A required object whose fields were all left empty can be submitted**: it is sent as `{}` instead of missing, which
+  re-validation refused with nothing the user could fix. `SectionNode` gains `required`.
+- **A slider's `multipleOf: 0.1` accepts 0.3**: Ajv's `multipleOfPrecision` is 9, so floating-point division no longer
+  refuses 0.3, 0.6, 0.7 or the 0.30000000000000004 a slider sends.
+- **`fitsA2uiRegex` refuses what isn't a pattern** (`*`, `+`, `a{2,1}`, `a*{2}`), which a renderer would throw on.
 
 ## [0.1.0] - 2026-12-04
 

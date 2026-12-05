@@ -11,7 +11,7 @@ const MAX_PATTERN_CODE_POINTS = 256;
  * so nothing can nest or overlap. A pattern this refuses may still be valid A2UI; it is only left to the host.
  */
 export function fitsA2uiRegex(pattern: string): boolean {
-  if ([...pattern].length > MAX_PATTERN_CODE_POINTS) return false;
+  if ([...pattern].length > MAX_PATTERN_CODE_POINTS || !compiles(pattern)) return false;
   let variable = 0;
   let i = 0;
   while (i < pattern.length) {
@@ -22,6 +22,16 @@ export function fitsA2uiRegex(pattern: string): boolean {
     i = token.next;
   }
   return true;
+}
+
+/** `*`, `a{2,1}` or `a*{2}` read as tokens but aren't patterns at all: a renderer would throw on them. */
+function compiles(pattern: string): boolean {
+  try {
+    new RegExp(pattern, "u");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** One piece of a pattern: where the next one starts, and whether it is a quantifier whose count varies. */

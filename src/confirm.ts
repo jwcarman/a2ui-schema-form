@@ -58,7 +58,8 @@ export type AcceptResult =
   | SubmissionErrors;
 
 // strict is off for the x-ui- keywords; strictNumbers stays on, so NaN and Infinity are never numbers.
-const ajv = new Ajv2020({ strict: false, strictNumbers: true, allErrors: true });
+// multipleOfPrecision: 0.3 is a multiple of 0.1, and so is the 0.30000000000000004 a slider sends.
+const ajv = new Ajv2020({ strict: false, strictNumbers: true, allErrors: true, multipleOfPrecision: 9 });
 (addFormats as unknown as (ajv: Ajv2020) => void)(ajv);
 
 /** Decodes and re-validates an accept event against the registered schema, and mints the confirmation token. */

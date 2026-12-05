@@ -44,6 +44,37 @@ const KEYWORDS = new Set([
 const TYPES = new Set(["string", "number", "integer", "boolean", "object", "array"]);
 const FORMATS = new Set(["date", "date-time", "email", "uri"]);
 const WIDGETS = new Set(["textarea", "radio", "select"]);
+/** Keywords that describe a value without constraining it: beside a `$ref`, they replace the target's. */
+const ANNOTATIONS = new Set(["title", "description", "default", "examples", "readOnly", "writeOnly", "$comment"]);
+
+/**
+ * What each keyword's value must be, so a schema that renders also compiles and validates on the host: Ajv throws
+ * on `pattern: "("` or `required: "a"` when the user submits, long after the form was shown.
+ */
+const VALUES: Record<string, [test: (value: unknown) => boolean, expected: string]> = {
+  required: [isStrings, "a list of property names"],
+  minLength: [isCount, "a whole number, 0 or more"],
+  maxLength: [isCount, "a whole number, 0 or more"],
+  minItems: [isCount, "a whole number, 0 or more"],
+  maxItems: [isCount, "a whole number, 0 or more"],
+  minimum: [Number.isFinite, "a number"],
+  maximum: [Number.isFinite, "a number"],
+  multipleOf: [(value) => Number.isFinite(value) && (value as number) > 0, "a number above 0"],
+  pattern: [compiles, "a regular expression (Unicode mode, as Ajv runs it)"],
+  title: [isString, "a string"],
+  description: [isString, "a string"],
+  "x-ui-help": [isString, "a string"],
+  "x-ui-group": [isString, "a string"],
+  readOnly: [isBoolean, "true or false"],
+  writeOnly: [isBoolean, "true or false"],
+  "x-ui-sensitive": [isBoolean, "true or false"],
+  enum: [(value) => Array.isArray(value) && value.length > 0, "a list of at least one value"],
+  oneOf: [(value) => Array.isArray(value) && value.length > 0, "a list of at least one option"],
+  anyOf: [(value) => Array.isArray(value) && value.length > 0, "a list of at least one option"],
+  properties: [isObject, "an object of property schemas"],
+  items: [isObject, "a schema"],
+  examples: [Array.isArray, "a list"],
+};
 
 export interface CheckOptions {
   /** `throw` (the default) throws an ElicitationSchemaError; `collect` returns the problems instead. */
@@ -58,7 +89,8 @@ export interface CheckedSchema {
 
 /** Checks a schema against the elicitation subset and inlines its local `$ref`s. */
 export function checkElicitationSchema(schema: JsonSchema, options: CheckOptions = {}): CheckedSchema {
-  const checker = new Checker(schema);
+  // Not an object (null, say) is reported as notAnObject, not a TypeError.
+  const checker = new Checker(asSchema(schema));
   const resolved = checker.root();
   if (checker.problems.length > 0 && options.problems !== "collect") {
     throw new ElicitationSchemaError(checker.problems);
@@ -87,7 +119,11 @@ class Checker {
   }
 
   private node(schema: JsonSchema, at: string, refs: string[]): JsonSchema {
-    if (typeof schema.$ref === "string") return this.ref(schema.$ref, at, refs);
+    if (typeof schema.$ref === "string") {
+      const { $ref: ref, ...siblings } = schema;
+      const target = this.target(ref as string, at, refs);
+      return target === undefined ? {} : this.node(this.merge(target, siblings, ref as string, at), at, [...refs, ref as string]);
+    }
     const out: JsonSchema = {};
     for (const [keyword, value] of Object.entries(schema)) {
       if (keyword === "$defs" || keyword === "$schema" || keyword === "$id" || keyword === "$comment") continue;
@@ -96,6 +132,11 @@ class Checker {
         if (!keyword.startsWith("x-") || keyword.startsWith("x-ui-")) {
           this.report("unsupportedKeyword", `${at}/${keyword}`, `"${keyword}" isn't in the elicitation subset.`);
         }
+        continue;
+      }
+      const rule = VALUES[keyword];
+      if (rule !== undefined && !rule[0](value)) {
+        this.report("invalidValue", `${at}/${keyword}`, `"${keyword}" must be ${rule[1]}, not ${JSON.stringify(value)}.`);
         continue;
       }
       out[keyword] = value;
@@ -118,27 +159,46 @@ class Checker {
       }
       out.properties = properties;
       this.checkOrder(out, at);
+      this.checkRequired(out, at);
     }
     if (isObject(out.items)) out.items = this.node(out.items, `${at}/items`, refs);
     if (out.type === "array") this.checkArray(out, at);
     return out;
   }
 
-  private ref(ref: string, at: string, refs: string[]): JsonSchema {
+  /** The schema a `$ref` names, or undefined (reported) when it can't be inlined. */
+  private target(ref: string, at: string, refs: string[]): JsonSchema | undefined {
     if (!ref.startsWith("#/$defs/")) {
       this.report("externalRef", `${at}/$ref`, `Only local refs into $defs are inlined, not "${ref}".`);
-      return {};
+      return undefined;
     }
     if (refs.includes(ref)) {
       this.report("recursiveRef", `${at}/$ref`, `"${ref}" refers to itself; a form can't nest forever.`);
-      return {};
+      return undefined;
     }
     const target = this.defs[ref.slice("#/$defs/".length)];
     if (!isObject(target)) {
       this.report("unknownRef", `${at}/$ref`, `"${ref}" names nothing in $defs.`);
-      return {};
+      return undefined;
     }
-    return this.node(target, at, [...refs, ref]);
+    return target;
+  }
+
+  /**
+   * The `$ref`'s target with the keywords beside it, which apply too (2020-12): dropping them would validate on the
+   * host against a laxer schema than the tool's. A sibling annotation (a title, readOnly) wins; a constraint the
+   * target lacks is added; one it has with another value is reported, because both can't be one field's.
+   */
+  private merge(target: JsonSchema, siblings: JsonSchema, ref: string, at: string): JsonSchema {
+    const merged: JsonSchema = { ...target };
+    for (const [keyword, value] of Object.entries(siblings)) {
+      if (ANNOTATIONS.has(keyword) || keyword.startsWith("x-") || !Object.hasOwn(target, keyword)) {
+        merged[keyword] = value;
+      } else if (JSON.stringify(target[keyword]) !== JSON.stringify(value)) {
+        this.report("refConflict", `${at}/${keyword}`, `"${keyword}" beside $ref differs from the one in "${ref}"; both would apply.`);
+      }
+    }
+    return merged;
   }
 
   private checkLeaf(schema: JsonSchema, at: string): void {
@@ -198,6 +258,16 @@ class Checker {
     }
   }
 
+  /** A required name with no property can never be given: the form could never be submitted. */
+  private checkRequired(schema: JsonSchema, at: string): void {
+    const properties = schema.properties as Record<string, unknown>;
+    for (const name of (schema.required ?? []) as string[]) {
+      if (!Object.hasOwn(properties, name)) {
+        this.report("requiredUnknownProperty", `${at}/required`, `required names "${name}", which isn't a property.`);
+      }
+    }
+  }
+
   private checkOrder(schema: JsonSchema, at: string): void {
     const order = schema["x-ui-order"];
     if (order === undefined) return;
@@ -228,6 +298,28 @@ function asSchema(value: unknown): JsonSchema {
 
 function escape(name: string): string {
   return name.replaceAll("~", "~0").replaceAll("/", "~1");
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === "boolean";
+}
+
+function isCount(value: unknown): boolean {
+  return Number.isInteger(value) && (value as number) >= 0;
+}
+
+function compiles(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  try {
+    new RegExp(value, "u");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function isStrings(value: unknown): value is string[] {
