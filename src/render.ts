@@ -70,7 +70,8 @@ export function fields(nodes: FormNode[]): FieldNode[] {
 export function readPointer(document: unknown, pointer: string): unknown {
   let current: unknown = document;
   for (const token of tokens(pointer)) {
-    if (typeof current !== "object" || current === null) return undefined;
+    // Own keys only: "constructor" or "toString" mustn't read what every object inherits.
+    if (typeof current !== "object" || current === null || !Object.hasOwn(current, token)) return undefined;
     current = (current as Record<string, unknown>)[token];
   }
   return current;
@@ -78,9 +79,11 @@ export function readPointer(document: unknown, pointer: string): unknown {
 
 export function writePointer(document: Record<string, unknown>, pointer: string, value: unknown): void {
   const parts = tokens(pointer);
+  // checkElicitationSchema refuses the name; this keeps a tree built without it from reaching Object.prototype.
+  if (parts.includes("__proto__")) throw new Error(`Refusing to write "${pointer}": __proto__ isn't a field.`);
   let current = document;
   for (const token of parts.slice(0, -1)) {
-    const next = current[token];
+    const next = Object.hasOwn(current, token) ? current[token] : undefined;
     if (typeof next !== "object" || next === null) current[token] = {};
     current = current[token] as Record<string, unknown>;
   }

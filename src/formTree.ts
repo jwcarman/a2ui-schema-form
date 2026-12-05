@@ -34,8 +34,14 @@ const LONG_TEXT_LENGTH = 200;
 
 export function buildFormTree(request: FormRequest): FormTree {
   const status: FormStatus = { confirmed: 0, toCheck: 0, missing: 0 };
-  const walker = new Walker(request.meta ?? {}, request.lowConfidence ?? 0.6, status);
-  const fields = walker.object(request.schema, request.values, "");
+  const meta = request.meta ?? {};
+  const walker = new Walker(meta, request.lowConfidence ?? 0.6, status);
+  const fields = walker.object(request.schema, request.values, "", false);
+  // A lock that names nothing would leave the value it meant to pin editable: fail instead of rendering.
+  const stray = Object.keys(meta).filter((pointer) => meta[pointer]?.locked === true && !walker.seen.has(pointer));
+  if (stray.length > 0) {
+    throw new Error(`meta locks ${stray.map((pointer) => JSON.stringify(pointer)).join(", ")}, which the schema has no field or section at.`);
+  }
   return {
     title: request.title ?? (typeof request.schema.title === "string" ? request.schema.title : "Please confirm"),
     summary: request.summary,
@@ -46,13 +52,17 @@ export function buildFormTree(request: FormRequest): FormTree {
 }
 
 class Walker {
+  /** Every field's and section's pointer. */
+  readonly seen = new Set<string>();
+
   constructor(
     private readonly meta: Meta,
     private readonly lowConfidence: number,
     private readonly status: FormStatus,
   ) {}
 
-  object(schema: JsonSchema, values: unknown, pointer: string): FormNode[] {
+  /** `locked`: a section above is locked (by meta or readOnly), so every field in this one is too. */
+  object(schema: JsonSchema, values: unknown, pointer: string, locked: boolean): FormNode[] {
     const properties = (schema.properties ?? {}) as Record<string, JsonSchema>;
     const required = new Set(Array.isArray(schema.required) ? (schema.required as string[]) : []);
     const record = isRecord(values) ? values : {};
@@ -60,7 +70,8 @@ class Walker {
     const groups = new Map<string, SectionNode>();
     for (const name of fieldOrder(schema, properties)) {
       const property = properties[name] as JsonSchema;
-      const node = this.property(name, property, record[name], `${pointer}/${escape(name)}`, required.has(name));
+      const value = Object.hasOwn(record, name) ? record[name] : undefined;
+      const node = this.property(name, property, value, `${pointer}/${escape(name)}`, required.has(name), locked);
       const group = property["x-ui-group"];
       if (typeof group !== "string") {
         nodes.push(node);
@@ -77,12 +88,14 @@ class Walker {
     return nodes;
   }
 
-  private property(name: string, schema: JsonSchema, value: unknown, pointer: string, required: boolean): FormNode {
+  private property(name: string, schema: JsonSchema, value: unknown, pointer: string, required: boolean, lockedAbove: boolean): FormNode {
+    this.seen.add(pointer);
     const label = typeof schema.title === "string" ? schema.title : humanize(name);
+    const meta = (Object.hasOwn(this.meta, pointer) ? this.meta[pointer] : undefined) ?? {};
+    const locked = lockedAbove || meta.locked === true || schema.readOnly === true;
     if (schema.type === "object") {
-      return { kind: "section", pointer, label, children: this.object(schema, value, pointer) };
+      return { kind: "section", pointer, label, children: this.object(schema, value, pointer, locked) };
     }
-    const meta = this.meta[pointer] ?? {};
     const defaulted = value === undefined && schema.default !== undefined;
     const initial = defaulted ? schema.default : value;
     const status = this.classify(initial, meta, defaulted);
@@ -100,7 +113,7 @@ class Walker {
       ...(typeof schema.description === "string" ? { description: schema.description } : {}),
       ...(typeof schema["x-ui-help"] === "string" ? { help: schema["x-ui-help"] } : {}),
     };
-    if (meta.locked === true || schema.readOnly === true) return { ...base, kind: "locked" };
+    if (locked) return { ...base, kind: "locked" };
     return { ...base, ...leaf(schema) } as FieldNode;
   }
 
@@ -137,7 +150,8 @@ function options(schema: JsonSchema): ChoiceOption[] {
 }
 
 function fieldOrder(schema: JsonSchema, properties: Record<string, JsonSchema>): string[] {
-  const named = Array.isArray(schema["x-ui-order"]) ? (schema["x-ui-order"] as string[]) : [];
+  const order = Array.isArray(schema["x-ui-order"]) ? (schema["x-ui-order"] as string[]) : [];
+  const named = order.filter((name) => Object.hasOwn(properties, name));
   return [...named, ...Object.keys(properties).filter((name) => !named.includes(name))];
 }
 

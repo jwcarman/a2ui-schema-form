@@ -6,6 +6,23 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+Found by a review of 0.1.0; upgrade if a schema, a renderer or an agent you don't control reaches this library.
+
+- **A schema could change `Object.prototype` for the whole process**: a property named `__proto__`, ordered with
+  `x-ui-order`, made `renderForm` write through it. Such a property is now refused (`reservedName`), properties and
+  values are looked up as own keys only (`x-ui-order: ["toString"]` no longer draws a field), and writing a payload
+  never goes through `__proto__`.
+- **A number field could be approved as `NaN` or `Infinity`, and run as `null`**: the basic binding decoded `"abc"`
+  as `NaN` and `"1e999"` as `Infinity`, Ajv let both through, and the token, over JSON that writes them as `null`,
+  verified for `null`. Number text now decodes only when it is a finite number as JSON writes it (anything else is
+  refused as "must be number"), Ajv's `strictNumbers` is on, `canonicalJson` throws on a non-finite number, and
+  `verifyConfirmation` returns false for one.
+- **A lock on a section locked nothing**: `meta: {"/payee": {locked: true}}` left every field inside editable, and
+  what the user typed was accepted. A lock (or `readOnly`) on a section now locks every field in it, and a lock at a
+  pointer the schema has no field or section at throws instead of being ignored.
+
 ### Changed
 
 - **Two schema mistakes are now reported instead of passed over**, so a schema that rendered in 0.1.0 may be refused:

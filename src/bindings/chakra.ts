@@ -95,7 +95,8 @@ const EMPTY_AS_MISSING: Encoding = {
 // NumberInput writes null when the box is emptied.
 const NULL_AS_MISSING: Encoding = {
   encode: (value) => (typeof value === "number" ? value : null),
-  decode: (value) => (typeof value === "number" ? value : undefined),
+  // A non-number (a string, say) goes on to re-validation, which refuses it: not dropped as if never given.
+  decode: (value) => (value === null ? undefined : value),
   schema: { type: "number" },
 };
 

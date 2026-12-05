@@ -12,7 +12,7 @@ import {
   type Encoding,
 } from "../binding.js";
 import type { FieldNode, FormTree } from "../types.js";
-import { constraintChecks, type Check } from "./checks.js";
+import { NUMBER_PATTERN, constraintChecks, type Check } from "./checks.js";
 
 export const BASIC_CATALOG_ID = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json";
 
@@ -105,8 +105,12 @@ const NUMBER_AS_STRING: Encoding = {
   encode: (value) => (typeof value === "number" ? String(value) : ""),
   // Some renderers (a2ui-chakra's NumberInput) write a number even though the basic catalog declares a string.
   decode: (value) => {
-    if (typeof value === "number") return value;
-    return typeof value === "string" && value.trim() !== "" ? Number(value) : undefined;
+    if (typeof value !== "string") return value === null ? undefined : value;
+    if (value === "") return undefined;
+    // Only a number as JSON writes it, and only a finite one: anything else ("abc", "0x10", "1e999") stays text, so
+    // re-validation reports "must be number" instead of the tool getting NaN, Infinity or a number nobody typed.
+    const number = new RegExp(NUMBER_PATTERN).test(value) ? Number(value) : Number.NaN;
+    return Number.isFinite(number) ? number : value;
   },
   schema: { type: "string" },
 };

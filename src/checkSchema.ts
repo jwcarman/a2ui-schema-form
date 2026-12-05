@@ -105,6 +105,11 @@ class Checker {
       const properties: Record<string, JsonSchema> = {};
       for (const [name, property] of Object.entries(out.properties)) {
         const where = `${at}/properties/${escape(name)}`;
+        if (name === "__proto__") {
+          // Assigning it would set an object's prototype, not add a key: the form, the payload and Ajv would disagree.
+          this.report("reservedName", where, `"__proto__" can't be a property name: JavaScript objects treat it specially.`);
+          continue;
+        }
         if (!isObject(property)) {
           // `true` allows any value and `false` none: neither says what field to draw.
           this.report("notASchema", where, `Property "${name}" is ${JSON.stringify(property)}, not a schema: give it a type.`);
@@ -202,7 +207,7 @@ class Checker {
     }
     const properties = schema.properties as Record<string, unknown>;
     for (const name of order) {
-      if (!(name in properties)) {
+      if (!Object.hasOwn(properties, name)) {
         this.report("orderUnknownProperty", `${at}/x-ui-order`, `x-ui-order names "${name}", which isn't a property.`);
       }
     }

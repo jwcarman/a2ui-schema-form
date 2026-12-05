@@ -101,6 +101,7 @@ being a JSON Pointer into the schema.
 | Code | |
 | --- | --- |
 | `notAnObject` | the root isn't an object with properties |
+| `reservedName` | a property named `__proto__`, which JavaScript objects treat specially |
 | `notASchema` | a property that is `true`, `false` or anything else but a schema object |
 | `unsupportedKeyword` | a keyword outside the subset |
 | `unsupportedType` | a type outside string, number, integer, boolean, object, array; or an array that isn't of choices |

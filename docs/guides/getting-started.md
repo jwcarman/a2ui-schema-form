@@ -52,7 +52,7 @@ const form: FormRequest = {
 | --- | --- |
 | `source` | `user`, `inferred`, `lookup` or `missing`. Shown beside the field. |
 | `confidence` | 0 to 1. An inferred value below `lowConfidence` (default 0.6) counts as "to check". |
-| `locked` | Shown read-only. The host keeps the prefilled value whatever comes back. |
+| `locked` | Shown read-only. The host keeps the prefilled value whatever comes back. On a section (an object), it locks every field inside, as `readOnly` does. A lock at a pointer the schema has no field or section at throws, so a typo can't leave a value editable. |
 | `note` | One short line on why: "From the policy on file". |
 
 ## 2. Render it

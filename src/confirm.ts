@@ -57,7 +57,8 @@ export type AcceptResult =
     }
   | SubmissionErrors;
 
-const ajv = new Ajv2020({ strict: false, allErrors: true });
+// strict is off for the x-ui- keywords; strictNumbers stays on, so NaN and Infinity are never numbers.
+const ajv = new Ajv2020({ strict: false, strictNumbers: true, allErrors: true });
 (addFormats as unknown as (ajv: Ajv2020) => void)(ajv);
 
 /** Decodes and re-validates an accept event against the registered schema, and mints the confirmation token. */
@@ -115,7 +116,13 @@ export function confirmationToken(secret: string | Buffer, actionId: string, pay
 /** True only when the token was minted for exactly this action and payload. */
 export function verifyConfirmation(secret: string | Buffer, token: string, actionId: string, payload: unknown): boolean {
   // Bytes from TextEncoder, not Buffer: only node:crypto is needed, so a host can supply it outside Node.
-  const expected = new TextEncoder().encode(confirmationToken(secret, actionId, payload));
+  let signed: string;
+  try {
+    signed = confirmationToken(secret, actionId, payload);
+  } catch {
+    return false; // NaN or Infinity: nothing with no JSON form was ever approved.
+  }
+  const expected = new TextEncoder().encode(signed);
   const given = new TextEncoder().encode(token);
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
@@ -130,6 +137,8 @@ export function canonicalJson(value: unknown): string {
     const members = entries.map(([k, v]) => JSON.stringify(k) + ":" + canonicalJson(v));
     return `{${members.join(",")}}`;
   }
+  // JSON.stringify writes NaN and Infinity as null: a token over them would verify for a null nobody approved.
+  if (typeof value === "number" && !Number.isFinite(value)) throw new TypeError(`${value} has no JSON form to sign.`);
   return JSON.stringify(value);
 }
 

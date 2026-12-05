@@ -24,6 +24,7 @@ export type Meta = Record<string, ValueMeta>;
 export type SchemaProblemCode =
   | "notAnObject"
   | "notASchema"
+  | "reservedName"
   | "unsupportedKeyword"
   | "unsupportedType"
   | "unsupportedFormat"
