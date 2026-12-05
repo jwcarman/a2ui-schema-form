@@ -12,6 +12,7 @@
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-schema-form&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-schema-form)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-schema-form&metric=coverage)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-schema-form)
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_a2ui-schema-form&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_a2ui-schema-form)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jwcarman/a2ui-schema-form/badge)](https://scorecard.dev/viewer/?uri=github.com/jwcarman/a2ui-schema-form)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![A2UI v1.0](https://img.shields.io/badge/A2UI-v1.0-6f42c1)](https://a2ui.org)
 [![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-6f42c1)](https://modelcontextprotocol.io)
