@@ -40,7 +40,9 @@ export function buildFormTree(request: FormRequest): FormTree {
   // A lock that names nothing would leave the value it meant to pin editable: fail instead of rendering.
   const stray = Object.keys(meta).filter((pointer) => meta[pointer]?.locked === true && !walker.seen.has(pointer));
   if (stray.length > 0) {
-    throw new Error(`meta locks ${stray.map((pointer) => JSON.stringify(pointer)).join(", ")}, which the schema has no field or section at.`);
+    throw new Error(
+      `meta locks ${stray.map((pointer) => JSON.stringify(pointer)).join(", ")}, which the schema has no field or section at.`,
+    );
   }
   return {
     title: request.title ?? (typeof request.schema.title === "string" ? request.schema.title : "Please confirm"),
@@ -79,7 +81,14 @@ class Walker {
       }
       let section = groups.get(group);
       if (section === undefined) {
-        section = { kind: "section", pointer: `${pointer}#${group}`, label: group, required: false, group: true, children: [] };
+        section = {
+          kind: "section",
+          pointer: `${pointer}#${group}`,
+          label: group,
+          required: false,
+          group: true,
+          children: [],
+        };
         groups.set(group, section);
         nodes.push(section);
       }
@@ -88,13 +97,27 @@ class Walker {
     return nodes;
   }
 
-  private property(name: string, schema: JsonSchema, value: unknown, pointer: string, required: boolean, lockedAbove: boolean): FormNode {
+  private property(
+    name: string,
+    schema: JsonSchema,
+    value: unknown,
+    pointer: string,
+    required: boolean,
+    lockedAbove: boolean,
+  ): FormNode {
     this.seen.add(pointer);
     const label = typeof schema.title === "string" ? schema.title : humanize(name);
     const meta = (Object.hasOwn(this.meta, pointer) ? this.meta[pointer] : undefined) ?? {};
     const locked = lockedAbove || meta.locked === true || schema.readOnly === true;
     if (schema.type === "object") {
-      return { kind: "section", pointer, label, required, group: false, children: this.object(schema, value, pointer, locked) };
+      return {
+        kind: "section",
+        pointer,
+        label,
+        required,
+        group: false,
+        children: this.object(schema, value, pointer, locked),
+      };
     }
     const defaulted = value === undefined && schema.default !== undefined;
     const initial = defaulted ? schema.default : value;
@@ -128,23 +151,28 @@ class Walker {
 
 function leaf(schema: JsonSchema): { kind: FieldNode["kind"] } & Record<string, unknown> {
   if (schema.type === "boolean") return { kind: "toggle" };
-  if (schema.type === "number" || schema.type === "integer") return { kind: "number", integer: schema.type === "integer" };
+  if (schema.type === "number" || schema.type === "integer")
+    return { kind: "number", integer: schema.type === "integer" };
   if (schema.type === "array") {
     return { kind: "choice", multiple: true, options: options((schema.items ?? {}) as JsonSchema) };
   }
   if (Array.isArray(schema.enum) || Array.isArray(schema.oneOf) || Array.isArray(schema.anyOf)) {
     return { kind: "choice", multiple: false, options: options(schema) };
   }
-  if (schema.format === "date" || schema.format === "date-time") return { kind: "date", withTime: schema.format === "date-time" };
+  if (schema.format === "date" || schema.format === "date-time")
+    return { kind: "date", withTime: schema.format === "date-time" };
   if (schema.format === "email") return { kind: "text", variant: "email" };
   if (schema.format === "uri") return { kind: "text", variant: "uri" };
-  const long = schema["x-ui-widget"] === "textarea" || (typeof schema.maxLength === "number" && schema.maxLength > LONG_TEXT_LENGTH);
+  const long =
+    schema["x-ui-widget"] === "textarea" ||
+    (typeof schema.maxLength === "number" && schema.maxLength > LONG_TEXT_LENGTH);
   return { kind: "text", variant: long ? "long" : "short" };
 }
 
 function options(schema: JsonSchema): ChoiceOption[] {
   const titled = (schema.oneOf ?? schema.anyOf) as Array<{ const: string; title?: string }> | undefined;
-  if (titled !== undefined) return titled.map((option) => ({ value: option.const, label: option.title ?? option.const }));
+  if (titled !== undefined)
+    return titled.map((option) => ({ value: option.const, label: option.title ?? option.const }));
   // enumNames: the legacy (pre-2025-11-25) way to label enum values, still sent by servers.
   const names = Array.isArray(schema.enumNames) ? (schema.enumNames as string[]) : [];
   return ((schema.enum ?? []) as string[]).map((value, index) => ({ value, label: names[index] ?? value }));

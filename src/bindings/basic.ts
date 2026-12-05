@@ -16,7 +16,6 @@ import { NUMBER_PATTERN, constraintChecks, type Check } from "./checks.js";
 
 export const BASIC_CATALOG_ID = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json";
 
-
 export const basicBinding: Binding = {
   catalogId: BASIC_CATALOG_ID,
   nodes: {
@@ -68,7 +67,11 @@ export const basicBinding: Binding = {
     section: (node, ctx) => {
       const heading = ctx.add({ id: ctx.id(node.pointer, "heading"), component: "Text", text: bold(node.label) });
       const children = node.children.map((child) => ctx.render(child));
-      const column = ctx.add({ id: ctx.id(node.pointer, "fields"), component: "Column", children: [heading, ...children] });
+      const column = ctx.add({
+        id: ctx.id(node.pointer, "fields"),
+        component: "Column",
+        children: [heading, ...children],
+      });
       return ctx.add({ id: ctx.id(node.pointer), component: "Card", child: column });
     },
   },
@@ -225,7 +228,12 @@ function withCaption(node: FieldNode, ctx: BindingContext, id: string): string {
   if (node.lowConfidence) parts.push("please check");
   if (node.meta.note !== undefined) parts.push(node.meta.note);
   if (parts.length === 0) return id;
-  const caption = ctx.add({ id: ctx.id(node.pointer, "caption"), component: "Text", variant: "caption", text: plainText(parts.join(" · ")) });
+  const caption = ctx.add({
+    id: ctx.id(node.pointer, "caption"),
+    component: "Text",
+    variant: "caption",
+    text: plainText(parts.join(" · ")),
+  });
   return ctx.add({ id: ctx.id(node.pointer, "with_caption"), component: "Column", children: [id, caption] });
 }
 

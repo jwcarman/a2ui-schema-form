@@ -26,7 +26,9 @@ describe("elicitationForm", () => {
 
   it("names the server that is asking in the heading", () => {
     expect(renderForm(elicitationForm(params), basicBinding).tree.title).toBe("Input requested");
-    expect(renderForm(elicitationForm(params, { serverName: "Claims Desk" }), basicBinding).tree.title).toBe("Claims Desk needs your input");
+    expect(renderForm(elicitationForm(params, { serverName: "Claims Desk" }), basicBinding).tree.title).toBe(
+      "Claims Desk needs your input",
+    );
   });
 
   it("labels legacy enumNames options", () => {
@@ -48,7 +50,10 @@ describe("elicitationResult", () => {
 
   it("accepts a valid payload as decoded content", () => {
     const event = { name: "accept", context: { payload: { name: "Ada", pet: ["pet-2"], count: 7 } } };
-    expect(elicitationResult(event, form, basicBinding)).toEqual({ action: "accept", content: { name: "Ada", pet: "pet-2", count: 7 } });
+    expect(elicitationResult(event, form, basicBinding)).toEqual({
+      action: "accept",
+      content: { name: "Ada", pet: "pet-2", count: 7 },
+    });
   });
 
   it("returns invalid instead of answering the server when the payload breaks the schema", () => {
@@ -71,7 +76,9 @@ describe("enumNames", () => {
   it("must give one string label per enum value", async () => {
     const { checkElicitationSchema } = await import("../src");
     const bad = { type: "object", properties: { pet: { type: "string", enum: ["a", "b"], enumNames: ["A"] } } };
-    expect(checkElicitationSchema(bad, { problems: "collect" }).problems.map((p) => p.code)).toEqual(["unsupportedChoice"]);
+    expect(checkElicitationSchema(bad, { problems: "collect" }).problems.map((p) => p.code)).toEqual([
+      "unsupportedChoice",
+    ]);
   });
 });
 
@@ -87,7 +94,12 @@ describe("an optional field's checks", () => {
       {
         condition: {
           "@call": "or",
-          args: { values: [{ "@call": "not", args: { value: { "@call": "required", args: { value } } } }, { "@call": "email", args: { value } }] },
+          args: {
+            values: [
+              { "@call": "not", args: { value: { "@call": "required", args: { value } } } },
+              { "@call": "email", args: { value } },
+            ],
+          },
         },
         message: "Email must be an email address.",
       },

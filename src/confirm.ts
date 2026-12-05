@@ -144,7 +144,12 @@ export function confirmationToken(secret: string | Buffer, actionId: string, pay
 }
 
 /** True only when the token was minted for exactly this action and payload. */
-export function verifyConfirmation(secret: string | Buffer, token: string, actionId: string, payload: unknown): boolean {
+export function verifyConfirmation(
+  secret: string | Buffer,
+  token: string,
+  actionId: string,
+  payload: unknown,
+): boolean {
   // Bytes from TextEncoder, not Buffer: only node:crypto is needed, so a host can supply it outside Node.
   let signed: string;
   try {
@@ -160,7 +165,8 @@ export function verifyConfirmation(secret: string | Buffer, token: string, actio
 /** JSON with object keys sorted, so equal payloads hash equally whatever order their keys arrived in. */
 export function canonicalJson(value: unknown): string {
   // As JSON.stringify writes it, undefined in an array is null: [undefined] and [] must not sign alike.
-  if (Array.isArray(value)) return `[${value.map((item) => (item === undefined ? "null" : canonicalJson(item))).join(",")}]`;
+  if (Array.isArray(value))
+    return `[${value.map((item) => (item === undefined ? "null" : canonicalJson(item))).join(",")}]`;
   if (typeof value === "object" && value !== null) {
     const entries = Object.entries(value as Record<string, unknown>)
       .filter(([, v]) => v !== undefined)
@@ -178,7 +184,8 @@ function sameValue(a: unknown, b: unknown): boolean {
 }
 
 function toError(error: ErrorObject): { pointer: string; message: string } {
-  const missing = error.keyword === "required" ? `/${String((error.params as { missingProperty: string }).missingProperty)}` : "";
+  const missing =
+    error.keyword === "required" ? `/${String((error.params as { missingProperty: string }).missingProperty)}` : "";
   return { pointer: `${error.instancePath}${missing}`, message: error.message ?? error.keyword };
 }
 

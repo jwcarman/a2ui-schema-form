@@ -1,7 +1,14 @@
 // Every schema form MCP 2026-07-28 form-mode elicitation allows, taken from the spec's examples: each renders with the
 // basic catalog, round-trips, and comes back through acceptSubmission.
 import { describe, expect, it } from "vitest";
-import { acceptSubmission, basicBinding, buildFormTree, checkElicitationSchema, renderForm, type JsonSchema } from "../src";
+import {
+  acceptSubmission,
+  basicBinding,
+  buildFormTree,
+  checkElicitationSchema,
+  renderForm,
+  type JsonSchema,
+} from "../src";
 import { roundTrip } from "./roundTrip";
 
 const COLORS = [
@@ -24,7 +31,13 @@ const schema: JsonSchema = {
     subscribe: { type: "boolean", default: false },
     color: { type: "string", enum: ["Red", "Green", "Blue"], default: "Red" },
     hex: { type: "string", oneOf: COLORS, default: "#FF0000" },
-    colors: { type: "array", minItems: 1, maxItems: 2, items: { type: "string", enum: ["Red", "Green", "Blue"] }, default: ["Red", "Green"] },
+    colors: {
+      type: "array",
+      minItems: 1,
+      maxItems: 2,
+      items: { type: "string", enum: ["Red", "Green", "Blue"] },
+      default: ["Red", "Green"],
+    },
     hexes: { type: "array", minItems: 1, maxItems: 2, items: { anyOf: COLORS }, default: ["#FF0000", "#00FF00"] },
   },
 };
@@ -36,7 +49,9 @@ describe("MCP form-mode elicitation schemas", () => {
 
   it("each become the field the spec describes", () => {
     const tree = buildFormTree({ schema, values: { name: "Ada" }, summary: "s" });
-    expect(tree.fields.map((node) => (node.kind === "section" ? node.kind : [node.kind, node.pointer, node.value]))).toEqual([
+    expect(
+      tree.fields.map((node) => (node.kind === "section" ? node.kind : [node.kind, node.pointer, node.value])),
+    ).toEqual([
       ["text", "/name", "Ada"],
       ["text", "/email", "user@example.com"],
       ["text", "/website", undefined],
@@ -93,7 +108,13 @@ describe("MCP form-mode elicitation schemas", () => {
     const form = { schema, values: { name: "Ada" }, summary: "s" };
     const { dataModel } = renderForm(form, basicBinding);
     const accept = (submitted: Record<string, unknown>) =>
-      acceptSubmission({ form, binding: basicBinding, actionId: "a", secret: "k", submitted: { ...dataModel.payload, ...submitted } });
+      acceptSubmission({
+        form,
+        binding: basicBinding,
+        actionId: "a",
+        secret: "k",
+        submitted: { ...dataModel.payload, ...submitted },
+      });
 
     expect(accept({ age: "30", birthday: "1990-05-01" })).toMatchObject({
       action: "accept",

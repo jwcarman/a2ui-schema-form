@@ -67,8 +67,8 @@ describe("checkElicitationSchema", () => {
 
   it("throws by default, naming each problem and its fix", () => {
     expect(() => checkElicitationSchema({ type: "string" })).toThrow(ElicitationSchemaError);
-    expect(() => checkElicitationSchema({ type: "object", properties: { key: { type: "string", writeOnly: true } } })).toThrow(
-      /credentialInForm at \/properties\/key: .*URL mode/,
-    );
+    expect(() =>
+      checkElicitationSchema({ type: "object", properties: { key: { type: "string", writeOnly: true } } }),
+    ).toThrow(/credentialInForm at \/properties\/key: .*URL mode/);
   });
 });

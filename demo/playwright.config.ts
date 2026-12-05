@@ -14,7 +14,16 @@ export default defineConfig({
     // A preinstalled Chromium can be named instead of the one `playwright install` downloads.
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {},
   },
-  webServer: process.env.E2E_PAGES === "1"
-    ? { command: `npx vite build --mode pages && npx vite preview --mode pages --port ${PORT} --strictPort`, port: PORT, reuseExistingServer: false }
-    : { command: `npx vite --port ${PORT} --strictPort --bypass-lock`, port: PORT, reuseExistingServer: !process.env.CI },
+  webServer:
+    process.env.E2E_PAGES === "1"
+      ? {
+          command: `npx vite build --mode pages && npx vite preview --mode pages --port ${PORT} --strictPort`,
+          port: PORT,
+          reuseExistingServer: false,
+        }
+      : {
+          command: `npx vite --port ${PORT} --strictPort --bypass-lock`,
+          port: PORT,
+          reuseExistingServer: !process.env.CI,
+        },
 });

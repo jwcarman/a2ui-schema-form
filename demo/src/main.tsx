@@ -8,15 +8,30 @@ import { McpDemo } from "./McpDemo";
 import { Bubble, Panel, SectionTitle, Steps, WireLog, type LogEntry, type Step } from "./ui";
 import { api } from "./api";
 
-type Accepted = { action: "accept"; content: Record<string, unknown>; changed: string[]; unreviewed: string[]; token: string };
-
+type Accepted = {
+  action: "accept";
+  content: Record<string, unknown>;
+  changed: string[];
+  unreviewed: string[];
+  token: string;
+};
 
 /** The renderer kits the demo can switch between. Each loads on its own, so their stylesheets don't meet. */
 const KITS = {
   chakra: { label: "a2ui-chakra", catalog: "chakra", note: "Chakra catalog", load: () => import("./kits/chakra") },
-  "chakra-basic": { label: "a2ui-chakra", catalog: "basic", note: "basic catalog", load: () => import("./kits/chakra") },
+  "chakra-basic": {
+    label: "a2ui-chakra",
+    catalog: "basic",
+    note: "basic catalog",
+    load: () => import("./kits/chakra"),
+  },
   a2ui: { label: "A2UI reference", catalog: "basic", note: "basic catalog", load: () => import("./kits/a2ui") },
-  material3: { label: "Material 3 Expressive", catalog: "basic", note: "basic catalog", load: () => import("./kits/material3") },
+  material3: {
+    label: "Material 3 Expressive",
+    catalog: "basic",
+    note: "basic catalog",
+    load: () => import("./kits/material3"),
+  },
 } as const;
 type KitName = keyof typeof KITS;
 const requested = new URLSearchParams(window.location.search).get("kit");
@@ -27,8 +42,16 @@ const Kit = lazy(KITS[KIT].load);
 
 /** The two showcases: the agent asking the user to confirm a tool call, and an MCP server eliciting input. */
 const DEMOS = {
-  confirm: { title: "Tool confirmation", blurb: "An agent filled in a tool call from a chat. The user checks it; the host binds the call to what they approved." },
-  mcp: { title: "MCP elicitation", blurb: "An MCP server asks the user for input mid-call. The client renders its schema as a form and answers on the retry." },
+  confirm: {
+    title: "Tool confirmation",
+    blurb:
+      "An agent filled in a tool call from a chat. The user checks it; the host binds the call to what they approved.",
+  },
+  mcp: {
+    title: "MCP elicitation",
+    blurb:
+      "An MCP server asks the user for input mid-call. The client renders its schema as a form and answers on the retry.",
+  },
 } as const;
 type DemoName = keyof typeof DEMOS;
 const requestedDemo = new URLSearchParams(window.location.search).get("demo");
@@ -63,19 +86,39 @@ function ConfirmDemo() {
       setAccepted(result);
       setOutcome("approved");
     }
-    add({ title: result.action === "accept" ? "Host validated, token minted" : "Host refused: invalid", body: result, tone: result.action === "accept" ? "green" : "red", direction: "local" });
+    add({
+      title: result.action === "accept" ? "Host validated, token minted" : "Host refused: invalid",
+      body: result,
+      tone: result.action === "accept" ? "green" : "red",
+      direction: "local",
+    });
     // This host accepts guesses approved unchanged, and says so; another host could refuse them or ask again.
     if (result.action === "accept" && result.unreviewed.length > 0) {
-      add({ title: `Approved ${result.unreviewed.length} value(s) to check without changing them`, body: { unreviewed: result.unreviewed }, tone: "orange", direction: "local" });
+      add({
+        title: `Approved ${result.unreviewed.length} value(s) to check without changing them`,
+        body: { unreviewed: result.unreviewed },
+        tone: "orange",
+        direction: "local",
+      });
     }
   }, []);
 
   const execute = async (payload: Record<string, unknown>, title: string) => {
     if (accepted === null) return;
-    add({ title, body: { tool: "claims.create_fnol", payload, token: accepted.token }, tone: "blue", direction: "out" });
+    add({
+      title,
+      body: { tool: "claims.create_fnol", payload, token: accepted.token },
+      tone: "blue",
+      direction: "out",
+    });
     const result = await api("api/execute", { payload, token: accepted.token });
     setOutcome(result.ok ? "ran" : "refused");
-    add({ title: result.ok ? "Tool ran" : "Host refused the call", body: result, tone: result.ok ? "green" : "red", direction: "in" });
+    add({
+      title: result.ok ? "Tool ran" : "Host refused the call",
+      body: result,
+      tone: result.ok ? "green" : "red",
+      direction: "in",
+    });
   };
 
   const steps: Step[] = [
@@ -87,14 +130,20 @@ function ConfirmDemo() {
     },
     {
       label: "Host re-validates and mints a token",
-      detail: accepted && accepted.unreviewed.length > 0
-        ? `Token minted; ${accepted.unreviewed.length} value(s) to check came back unchanged`
-        : "HMAC over the action and the exact payload",
+      detail:
+        accepted && accepted.unreviewed.length > 0
+          ? `Token minted; ${accepted.unreviewed.length} value(s) to check came back unchanged`
+          : "HMAC over the action and the exact payload",
       state: accepted ? "done" : "waiting",
     },
     {
       label: "Tool runs with that payload only",
-      detail: outcome === "refused" ? "Refused: the payload changed after approval" : outcome === "ran" ? "Ran with the approved payload" : "Any other payload is refused",
+      detail:
+        outcome === "refused"
+          ? "Refused: the payload changed after approval"
+          : outcome === "ran"
+            ? "Ran with the approved payload"
+            : "Any other payload is refused",
       state: outcome === "ran" ? "done" : outcome === "refused" ? "failed" : accepted ? "current" : "waiting",
     },
   ];
@@ -104,8 +153,12 @@ function ConfirmDemo() {
       <Stack gap="5">
         <Panel label="Conversation">
           <Stack gap="2.5">
-            <Bubble from="user">Someone backed into me at the grocery store lot on Tuesday. My bumper's wrecked, nobody got hurt.</Bubble>
-            <Bubble from="assistant">Sorry to hear it. I've filled in a claim from what you told me. Please check it before I file it.</Bubble>
+            <Bubble from="user">
+              Someone backed into me at the grocery store lot on Tuesday. My bumper's wrecked, nobody got hurt.
+            </Bubble>
+            <Bubble from="assistant">
+              Sorry to hear it. I've filled in a claim from what you told me. Please check it before I file it.
+            </Bubble>
           </Stack>
         </Panel>
         <Panel label="Agent's tool call">
@@ -120,7 +173,14 @@ function ConfirmDemo() {
           </Code>
         </Panel>
       </Stack>
-      <Panel label="The form" aside={<Text textStyle="xs" color="fg.muted">{KIT_LABEL}</Text>}>
+      <Panel
+        label="The form"
+        aside={
+          <Text textStyle="xs" color="fg.muted">
+            {KIT_LABEL}
+          </Text>
+        }
+      >
         {messages ? (
           <Suspense fallback={<Text color="fg.muted">Loading {KIT_LABEL}…</Text>}>
             <Kit messages={messages} onAction={onAction} />
@@ -133,10 +193,23 @@ function ConfirmDemo() {
         <Panel label="Host">
           <Steps steps={steps} />
           <Flex gap="2" wrap="wrap" mt="5">
-            <Button size="sm" disabled={!accepted} onClick={() => accepted && execute(accepted.content, "Agent calls the tool, approved payload")}>
+            <Button
+              size="sm"
+              disabled={!accepted}
+              onClick={() => accepted && execute(accepted.content, "Agent calls the tool, approved payload")}
+            >
               Run approved call
             </Button>
-            <Button size="sm" variant="outline" colorPalette="red" disabled={!accepted} onClick={() => accepted && execute({ ...accepted.content, lossDate: "2026-11-15" }, "Agent calls the tool, date changed")}>
+            <Button
+              size="sm"
+              variant="outline"
+              colorPalette="red"
+              disabled={!accepted}
+              onClick={() =>
+                accepted &&
+                execute({ ...accepted.content, lossDate: "2026-11-15" }, "Agent calls the tool, date changed")
+              }
+            >
               Agent changes the date
             </Button>
           </Flex>
@@ -158,10 +231,20 @@ function App() {
             <Container maxW="7xl" py="4">
               <Flex justify="space-between" align="center" gap="4" wrap="wrap">
                 <Box>
-                  <Heading size="lg" letterSpacing="tight">a2ui-schema-form</Heading>
-                  <Text color="fg.muted" textStyle="sm">JSON Schema in, an A2UI form out, and every answer checked on the way back.</Text>
+                  <Heading size="lg" letterSpacing="tight">
+                    a2ui-schema-form
+                  </Heading>
+                  <Text color="fg.muted" textStyle="sm">
+                    JSON Schema in, an A2UI form out, and every answer checked on the way back.
+                  </Text>
                 </Box>
-                <Link href="https://github.com/jwcarman/a2ui-schema-form" target="_blank" rel="noreferrer" textStyle="sm" colorPalette="teal">
+                <Link
+                  href="https://github.com/jwcarman/a2ui-schema-form"
+                  target="_blank"
+                  rel="noreferrer"
+                  textStyle="sm"
+                  colorPalette="teal"
+                >
                   GitHub
                 </Link>
               </Flex>
@@ -183,16 +266,28 @@ function App() {
                   onClick={() => go({ demo: name })}
                 >
                   <Text fontWeight="semibold">{DEMOS[name].title}</Text>
-                  <Text color="fg.muted" textStyle="sm">{DEMOS[name].blurb}</Text>
+                  <Text color="fg.muted" textStyle="sm">
+                    {DEMOS[name].blurb}
+                  </Text>
                 </Box>
               ))}
             </Grid>
             <Flex gap="2" align="center" wrap="wrap" mb="6">
-              <Text textStyle="sm" color="fg.muted" mr="1">Rendered by</Text>
+              <Text textStyle="sm" color="fg.muted" mr="1">
+                Rendered by
+              </Text>
               {(Object.keys(KITS) as KitName[]).map((name) => (
-                <Button key={name} size="xs" rounded="full" variant={name === KIT ? "solid" : "outline"} onClick={() => go({ kit: name })}>
+                <Button
+                  key={name}
+                  size="xs"
+                  rounded="full"
+                  variant={name === KIT ? "solid" : "outline"}
+                  onClick={() => go({ kit: name })}
+                >
                   {KITS[name].label}
-                  <Text as="span" opacity="0.7" fontWeight="normal">· {KITS[name].note}</Text>
+                  <Text as="span" opacity="0.7" fontWeight="normal">
+                    · {KITS[name].note}
+                  </Text>
                 </Button>
               ))}
             </Flex>
@@ -209,4 +304,8 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

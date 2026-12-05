@@ -40,7 +40,7 @@ export const claimValues = {
 
 export const claimMeta: Meta = {
   "/policyNumber": { source: "lookup", locked: true, note: "From the policy on file" },
-  "/lossDate": { source: "inferred", confidence: 0.7, note: "From \"Tuesday\"" },
+  "/lossDate": { source: "inferred", confidence: 0.7, note: 'From "Tuesday"' },
   "/lossType": { source: "inferred", confidence: 0.5 },
   "/description": { source: "user" },
   "/injuries": { source: "user" },

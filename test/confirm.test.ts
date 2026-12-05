@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { acceptSubmission, basicBinding, canonicalJson, confirmationToken, renderForm, verifyConfirmation } from "../src";
+import {
+  acceptSubmission,
+  basicBinding,
+  canonicalJson,
+  confirmationToken,
+  renderForm,
+  verifyConfirmation,
+} from "../src";
 import { claimMeta, claimSchema, claimValues } from "./fixtures/claim";
 
 const form = { schema: claimSchema, values: claimValues, meta: claimMeta, summary: "Files a claim." };
@@ -18,7 +25,11 @@ describe("acceptSubmission", () => {
       binding: basicBinding,
       actionId,
       secret,
-      submitted: { ...submitted({ lossDate: "2026-11-30", vehicles: "2" }), location: { city: "Columbus" }, policyNumber: "AU-99999999" },
+      submitted: {
+        ...submitted({ lossDate: "2026-11-30", vehicles: "2" }),
+        location: { city: "Columbus" },
+        policyNumber: "AU-99999999",
+      },
     });
     expect(result).toMatchObject({
       action: "accept",
@@ -39,12 +50,21 @@ describe("acceptSubmission", () => {
   it("counts a schema default as to check, and never a locked value, which the user can't change", () => {
     const schema = {
       ...claimSchema,
-      properties: { ...(claimSchema.properties as object), vehicles: { type: "integer", title: "Vehicles involved", minimum: 1, default: 2 } },
+      properties: {
+        ...(claimSchema.properties as object),
+        vehicles: { type: "integer", title: "Vehicles involved", minimum: 1, default: 2 },
+      },
     };
     const meta = { ...claimMeta, "/policyNumber": { source: "inferred" as const, confidence: 0.3, locked: true } };
     const defaulted = { schema, values: claimValues, meta, summary: "Files a claim." };
     const held = renderForm(defaulted, basicBinding).dataModel.payload;
-    const result = acceptSubmission({ form: defaulted, binding: basicBinding, actionId, secret, submitted: { ...held, lossDate: "2026-11-30" } });
+    const result = acceptSubmission({
+      form: defaulted,
+      binding: basicBinding,
+      actionId,
+      secret,
+      submitted: { ...held, lossDate: "2026-11-30" },
+    });
     expect(result).toMatchObject({ action: "accept", changed: ["/lossDate"], unreviewed: ["/lossType", "/vehicles"] });
   });
 

@@ -27,7 +27,8 @@ export function renderForm(request: FormRequest, binding: Binding): RenderedForm
     path: (pointer) => `${PAYLOAD_PATH}${pointer}`,
     id: (pointer, suffix) => (suffix === undefined ? ids(pointer) : `${ids(pointer)}__${suffix}`),
     add: (component) => {
-      if (used.has(component.id)) throw new Error(`Binding ${binding.catalogId} added component "${component.id}" twice.`);
+      if (used.has(component.id))
+        throw new Error(`Binding ${binding.catalogId} added component "${component.id}" twice.`);
       used.add(component.id);
       components.push(component);
       return component.id;
@@ -110,7 +111,12 @@ export function writePointer(document: Record<string, unknown>, pointer: string,
 }
 
 function tokens(pointer: string): string[] {
-  return pointer === "" ? [] : pointer.slice(1).split("/").map((t) => t.replaceAll("~1", "/").replaceAll("~0", "~"));
+  return pointer === ""
+    ? []
+    : pointer
+        .slice(1)
+        .split("/")
+        .map((t) => t.replaceAll("~1", "/").replaceAll("~0", "~"));
 }
 
 /**
@@ -125,7 +131,12 @@ function componentIds(): (pointer: string) => string {
     const known = byPointer.get(pointer);
     if (known !== undefined) return known;
     // Trimmed, so "_" + "_2" can't make a "__"; a name with no Latin letters or digits at all is "field".
-    const base = pointer.slice(1).replaceAll(/[^A-Za-z0-9]+/g, "_").replace(/^_/, "").replace(/_$/, "") || "field";
+    const base =
+      pointer
+        .slice(1)
+        .replaceAll(/[^A-Za-z0-9]+/g, "_")
+        .replace(/^_/, "")
+        .replace(/_$/, "") || "field";
     let id = base;
     let n = 1;
     while (taken.has(id)) {

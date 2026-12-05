@@ -21,11 +21,12 @@ function devHost(): Plugin {
     name: "demo-host",
     configureServer(server: ViteDevServer) {
       const host = createHost({
-        modules: async (): Promise<HostModules> => ({
-          lib: await server.ssrLoadModule("../src/index.ts"),
-          mcp: await server.ssrLoadModule("../src/mcp.ts"),
-          form: (await server.ssrLoadModule("./src/claim.ts")).form,
-        }) as HostModules,
+        modules: async (): Promise<HostModules> =>
+          ({
+            lib: await server.ssrLoadModule("../src/index.ts"),
+            mcp: await server.ssrLoadModule("../src/mcp.ts"),
+            form: (await server.ssrLoadModule("./src/claim.ts")).form,
+          }) as HostModules,
         servers: stdioServers,
         connect: (name) => connectStdio(name, server.config.root),
       });

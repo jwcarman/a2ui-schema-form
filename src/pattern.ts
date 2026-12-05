@@ -46,8 +46,10 @@ export function isHostPattern(pattern: unknown): boolean {
 }
 
 function compile(pattern: string): RE2JS {
-  if (pattern.length > MAX_PATTERN_LENGTH) throw new RangeError(`A pattern may be ${MAX_PATTERN_LENGTH} characters at most.`);
+  if (pattern.length > MAX_PATTERN_LENGTH)
+    throw new RangeError(`A pattern may be ${MAX_PATTERN_LENGTH} characters at most.`);
   const compiled = RE2JS.compile(RE2JS.translateRegExp(pattern));
-  if (compiled.programSize() > MAX_PROGRAM_SIZE) throw new RangeError(`Pattern compiles to more than ${MAX_PROGRAM_SIZE} instructions.`);
+  if (compiled.programSize() > MAX_PROGRAM_SIZE)
+    throw new RangeError(`Pattern compiles to more than ${MAX_PROGRAM_SIZE} instructions.`);
   return compiled;
 }

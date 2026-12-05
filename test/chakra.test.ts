@@ -49,7 +49,7 @@ describe("chakraBinding", () => {
       disabled: true,
       description: "From the policy on file",
     });
-    expect(byId(rendered.components, "lossType")).toMatchObject({ description: 'Agent\'s guess · please check' });
+    expect(byId(rendered.components, "lossType")).toMatchObject({ description: "Agent's guess · please check" });
     expect(byId(rendered.components, "vehicles")).toMatchObject({ format: "integer", min: 1, step: 1 });
   });
 
@@ -57,7 +57,10 @@ describe("chakraBinding", () => {
     const options = Array.from({ length: 7 }, (_, index) => `o${index}`);
     const schema: JsonSchema = {
       type: "object",
-      properties: { many: { type: "string", enum: options }, few: { type: "string", enum: ["a", "b"], "x-ui-widget": "select" } },
+      properties: {
+        many: { type: "string", enum: options },
+        few: { type: "string", enum: ["a", "b"], "x-ui-widget": "select" },
+      },
     };
     const { components } = renderForm({ schema, values: {}, summary: "s" }, binding);
     expect([byId(components, "many"), byId(components, "few")].map((component) => component?.component)).toEqual([
@@ -76,13 +79,20 @@ describe("chakraBinding", () => {
   });
 
   it("accepts what the renderer sends back, emptied number box included", () => {
-    const submitted = { ...rendered.dataModel.payload, lossType: "theft", vehicles: 3, location: { street: "", city: "Columbus", state: "OH" } };
+    const submitted = {
+      ...rendered.dataModel.payload,
+      lossType: "theft",
+      vehicles: 3,
+      location: { street: "", city: "Columbus", state: "OH" },
+    };
     expect(acceptSubmission({ form, binding, actionId: "a", secret: "k", submitted })).toMatchObject({
       action: "accept",
       content: { ...claimValues, lossType: "theft", vehicles: 3, location: { city: "Columbus", state: "OH" } },
       changed: ["/lossType", "/location/city", "/location/state", "/vehicles"],
     });
-    expect(acceptSubmission({ form, binding, actionId: "a", secret: "k", submitted: { ...submitted, vehicles: null } })).toMatchObject({
+    expect(
+      acceptSubmission({ form, binding, actionId: "a", secret: "k", submitted: { ...submitted, vehicles: null } }),
+    ).toMatchObject({
       action: "accept",
       changed: ["/lossType", "/location/city", "/location/state"],
     });

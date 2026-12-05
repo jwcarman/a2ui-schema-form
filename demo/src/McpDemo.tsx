@@ -15,14 +15,21 @@ type Request =
   | { key: string; kind: "unsupported"; method: string };
 type Round = { tool: Tool; requestState?: string; requests: Request[]; responses: Record<string, unknown> };
 
-
 /** Drops `_meta` (server info and icons) so the log shows the protocol, not the branding. */
 function wire(value: Record<string, unknown>) {
   const { _meta, ...rest } = value;
   return rest;
 }
 
-export function McpDemo({ Kit, catalog, kitLabel }: { Kit: ComponentType<KitProps>; catalog: string; kitLabel: string }) {
+export function McpDemo({
+  Kit,
+  catalog,
+  kitLabel,
+}: {
+  Kit: ComponentType<KitProps>;
+  catalog: string;
+  kitLabel: string;
+}) {
   const [servers, setServers] = useState<Server[]>([]);
   const [round, setRound] = useState<Round | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
@@ -37,8 +44,18 @@ export function McpDemo({ Kit, catalog, kitLabel }: { Kit: ComponentType<KitProp
   const call = useCallback(
     async (tool: Tool, retry?: { inputResponses: Record<string, unknown>; requestState?: string }) => {
       if (server === undefined) return;
-      add({ title: retry ? `→ tools/call ${tool.name} (retry)` : `→ tools/call ${tool.name}`, body: { arguments: tool.arguments, ...retry }, tone: "blue", direction: "out" });
-      const result = await api(`api/mcp/call?catalog=${catalog}`, { server: server.id, tool: tool.name, arguments: tool.arguments, ...retry });
+      add({
+        title: retry ? `→ tools/call ${tool.name} (retry)` : `→ tools/call ${tool.name}`,
+        body: { arguments: tool.arguments, ...retry },
+        tone: "blue",
+        direction: "out",
+      });
+      const result = await api(`api/mcp/call?catalog=${catalog}`, {
+        server: server.id,
+        tool: tool.name,
+        arguments: tool.arguments,
+        ...retry,
+      });
       if (result.kind === "error") {
         add({ title: "Error", body: result.message, tone: "red", direction: "in" });
         setRound(null);
@@ -58,7 +75,10 @@ export function McpDemo({ Kit, catalog, kitLabel }: { Kit: ComponentType<KitProp
       if (round === null) return;
       const responses = { ...round.responses, [key]: response };
       if (round.requests.every((request) => request.key in responses)) {
-        void call(round.tool, { inputResponses: responses, ...(round.requestState ? { requestState: round.requestState } : {}) });
+        void call(round.tool, {
+          inputResponses: responses,
+          ...(round.requestState ? { requestState: round.requestState } : {}),
+        });
       } else {
         setRound({ ...round, responses });
       }
@@ -76,7 +96,12 @@ export function McpDemo({ Kit, catalog, kitLabel }: { Kit: ComponentType<KitProp
         add({ title: "Client refused: invalid, nothing sent", body: result.errors, tone: "red", direction: "local" });
         return;
       }
-      add({ title: `User answered "${current.key}": ${result.action}`, body: result, tone: "gray", direction: "local" });
+      add({
+        title: `User answered "${current.key}": ${result.action}`,
+        body: result,
+        tone: "gray",
+        direction: "local",
+      });
       answer(current.key, result);
     },
     [current, answer],
@@ -97,9 +122,19 @@ export function McpDemo({ Kit, catalog, kitLabel }: { Kit: ComponentType<KitProp
                 p="3"
                 opacity={round !== null && !selected ? 0.5 : 1}
               >
-                <Box as="button" textAlign="left" w="full" disabled={round !== null} onClick={() => setServerId(candidate.id)}>
-                  <Text fontWeight="semibold" textStyle="sm">{candidate.label}</Text>
-                  <Text color="fg.muted" textStyle="xs" mb={selected ? "3" : "0"}>{candidate.description}</Text>
+                <Box
+                  as="button"
+                  textAlign="left"
+                  w="full"
+                  disabled={round !== null}
+                  onClick={() => setServerId(candidate.id)}
+                >
+                  <Text fontWeight="semibold" textStyle="sm">
+                    {candidate.label}
+                  </Text>
+                  <Text color="fg.muted" textStyle="xs" mb={selected ? "3" : "0"}>
+                    {candidate.description}
+                  </Text>
                 </Box>
                 {selected && (
                   <Stack gap="2">
@@ -117,8 +152,12 @@ export function McpDemo({ Kit, catalog, kitLabel }: { Kit: ComponentType<KitProp
                         onClick={() => call(tool)}
                       >
                         <Box>
-                          <Text fontFamily="mono" textStyle="xs" fontWeight="semibold">{tool.name}</Text>
-                          <Text textStyle="xs" color="fg.muted" fontWeight="normal">{tool.description}</Text>
+                          <Text fontFamily="mono" textStyle="xs" fontWeight="semibold">
+                            {tool.name}
+                          </Text>
+                          <Text textStyle="xs" color="fg.muted" fontWeight="normal">
+                            {tool.description}
+                          </Text>
                         </Box>
                       </Button>
                     ))}
@@ -136,12 +175,24 @@ export function McpDemo({ Kit, catalog, kitLabel }: { Kit: ComponentType<KitProp
       </Panel>
       <Panel
         label="Client"
-        aside={round !== null ? <Button size="xs" variant="ghost" onClick={() => setRound(null)}>Abandon call</Button> : <Text textStyle="xs" color="fg.muted">{kitLabel}</Text>}
+        aside={
+          round !== null ? (
+            <Button size="xs" variant="ghost" onClick={() => setRound(null)}>
+              Abandon call
+            </Button>
+          ) : (
+            <Text textStyle="xs" color="fg.muted">
+              {kitLabel}
+            </Text>
+          )
+        }
       >
         {current === undefined && (
           <Box textAlign="center" py="12" px="6" borderWidth="1px" borderStyle="dashed" rounded="lg">
             <Text fontWeight="medium">No input requested</Text>
-            <Text color="fg.muted" textStyle="sm">Call a tool. When the server answers input_required, its requested schema is rendered here.</Text>
+            <Text color="fg.muted" textStyle="sm">
+              Call a tool. When the server answers input_required, its requested schema is rendered here.
+            </Text>
           </Box>
         )}
         {current?.kind === "form" && (
@@ -156,10 +207,16 @@ export function McpDemo({ Kit, catalog, kitLabel }: { Kit: ComponentType<KitProp
             <Link href={current.url} target="_blank" rel="noreferrer" colorPalette="teal" textStyle="sm">
               {current.url}
             </Link>
-            <Text color="fg.muted" textStyle="sm">URL mode isn't a form: the user opens the link, and the client only reports whether they agreed to go.</Text>
+            <Text color="fg.muted" textStyle="sm">
+              URL mode isn't a form: the user opens the link, and the client only reports whether they agreed to go.
+            </Text>
             <Flex gap="2" justify="end">
-              <Button size="sm" variant="ghost" onClick={() => answer(current.key, { action: "cancel" })}>Cancel</Button>
-              <Button size="sm" variant="outline" onClick={() => answer(current.key, { action: "decline" })}>Decline</Button>
+              <Button size="sm" variant="ghost" onClick={() => answer(current.key, { action: "cancel" })}>
+                Cancel
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => answer(current.key, { action: "decline" })}>
+                Decline
+              </Button>
               <Button
                 size="sm"
                 onClick={() => {
@@ -175,7 +232,9 @@ export function McpDemo({ Kit, catalog, kitLabel }: { Kit: ComponentType<KitProp
         {current?.kind === "unsupported" && (
           <Stack gap="3">
             <Text>The server asked for {current.method}, which this demo client doesn't handle.</Text>
-            <Button size="sm" alignSelf="start" onClick={() => setRound(null)}>Abandon</Button>
+            <Button size="sm" alignSelf="start" onClick={() => setRound(null)}>
+              Abandon
+            </Button>
           </Stack>
         )}
       </Panel>

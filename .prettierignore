@@ -9,3 +9,5 @@ demo/test-results
 package-lock.json
 # MkDocs reads Markdown as Python-Markdown, whose 4-space list indents Prettier rewrites; the prose is formatted by hand.
 *.md
+# Catalogs copied verbatim from upstream
+test/fixtures/*-catalog.json

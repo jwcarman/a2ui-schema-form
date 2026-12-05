@@ -6,7 +6,15 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { basicBinding, chakraBinding, checkElicitationSchema, checkSubmission, renderForm, type Binding, type JsonSchema } from "../../src";
+import {
+  basicBinding,
+  chakraBinding,
+  checkElicitationSchema,
+  checkSubmission,
+  renderForm,
+  type Binding,
+  type JsonSchema,
+} from "../../src";
 import chakra from "../fixtures/chakra-catalog.json";
 import { roundTrip } from "../roundTrip";
 import { elicitationSchema, values } from "./arbitraries";
@@ -49,51 +57,70 @@ function knownDivergence(schema: JsonSchema, payload: Record<string, unknown>): 
 
 describe("every generated elicitation schema", () => {
   it("is inside the subset", () => {
-    fc.assert(fc.property(elicitationSchema, (schema) => {
-      expect(checkElicitationSchema(schema, { problems: "collect" }).problems).toEqual([]);
-    }), runs(400));
+    fc.assert(
+      fc.property(elicitationSchema, (schema) => {
+        expect(checkElicitationSchema(schema, { problems: "collect" }).problems).toEqual([]);
+      }),
+      runs(400),
+    );
   }, 600_000);
 
   it("round-trips through a2ui-surface-schema in both bindings: same types, nothing invented", () => {
-    fc.assert(fc.property(schemaAndValues, ([schema, vals]) => {
-      expect(roundTrip(schema, vals)).toMatchObject({ mismatches: [], invented: [] });
-      expect(roundTrip(schema, vals, {}, BINDINGS[1]![1], chakraCatalog)).toMatchObject({ mismatches: [], invented: [] });
-    }), runs(60));
+    fc.assert(
+      fc.property(schemaAndValues, ([schema, vals]) => {
+        expect(roundTrip(schema, vals)).toMatchObject({ mismatches: [], invented: [] });
+        expect(roundTrip(schema, vals, {}, BINDINGS[1]![1], chakraCatalog)).toMatchObject({
+          mismatches: [],
+          invented: [],
+        });
+      }),
+      runs(60),
+    );
   }, 600_000);
 });
 
 describe.each(BINDINGS)("the %s binding", (_name, binding) => {
   it("gives back the values an untouched form was filled with, when they were valid", () => {
-    fc.assert(fc.property(schemaAndValues, ([schema, vals]) => {
-      // An empty string is "not given" to the form (a required one is missing), so leave it out here.
-      fc.pre(ajv.validate(schema, vals) && !Object.values(vals).includes(""));
-      const form = { schema, values: vals, summary: "s" };
-      const { dataModel } = renderForm(form, binding);
-      const result = checkSubmission({ form, binding, submitted: dataModel.payload });
-      if (result.action !== "accept") return void expect(result.errors).toEqual([]);
-      // A checkbox can't be unanswered (false), and a required list is there even when empty.
-      const properties = schema.properties as Record<string, JsonSchema>;
-      const required = (schema.required ?? []) as string[];
-      const filled = Object.fromEntries(Object.entries(properties).flatMap(([name, s]): Array<[string, unknown]> => {
-        const empty = Array.isArray(vals[name]) && (vals[name] as unknown[]).length === 0;
-        // An optional list left empty is "not given".
-        if (vals[name] !== undefined && !(empty && !required.includes(name))) return [[name, vals[name]]];
-        if (s.type === "boolean") return [[name, false]];
-        if (s.type === "array" && required.includes(name)) return [[name, []]];
-        return [];
-      }));
-      // Through JSON, as a payload travels: -0 and 0 are the same answer.
-      expect(JSON.parse(JSON.stringify(result.content))).toEqual(JSON.parse(JSON.stringify(filled)));
-    }), runs(400));
+    fc.assert(
+      fc.property(schemaAndValues, ([schema, vals]) => {
+        // An empty string is "not given" to the form (a required one is missing), so leave it out here.
+        fc.pre(ajv.validate(schema, vals) && !Object.values(vals).includes(""));
+        const form = { schema, values: vals, summary: "s" };
+        const { dataModel } = renderForm(form, binding);
+        const result = checkSubmission({ form, binding, submitted: dataModel.payload });
+        if (result.action !== "accept") return void expect(result.errors).toEqual([]);
+        // A checkbox can't be unanswered (false), and a required list is there even when empty.
+        const properties = schema.properties as Record<string, JsonSchema>;
+        const required = (schema.required ?? []) as string[];
+        const filled = Object.fromEntries(
+          Object.entries(properties).flatMap(([name, s]): Array<[string, unknown]> => {
+            const empty = Array.isArray(vals[name]) && (vals[name] as unknown[]).length === 0;
+            // An optional list left empty is "not given".
+            if (vals[name] !== undefined && !(empty && !required.includes(name))) return [[name, vals[name]]];
+            if (s.type === "boolean") return [[name, false]];
+            if (s.type === "array" && required.includes(name)) return [[name, []]];
+            return [];
+          }),
+        );
+        // Through JSON, as a payload travels: -0 and 0 are the same answer.
+        expect(JSON.parse(JSON.stringify(result.content))).toEqual(JSON.parse(JSON.stringify(filled)));
+      }),
+      runs(400),
+    );
   }, 600_000);
 
   it("never blocks on the client an answer the host accepts", () => {
-    fc.assert(fc.property(schemaAndValues, ([schema, vals]) => {
-      const form = { schema, values: vals, summary: "s" };
-      const { components, dataModel } = renderForm(form, binding);
-      const host = checkSubmission({ form, binding, submitted: dataModel.payload });
-      fc.pre(host.action === "accept" && !knownDivergence(schema, dataModel.payload as Record<string, unknown>));
-      expect(failingChecks(acceptChecks(components as unknown as Array<Record<string, unknown>>), dataModel)).toEqual([]);
-    }), runs(400));
+    fc.assert(
+      fc.property(schemaAndValues, ([schema, vals]) => {
+        const form = { schema, values: vals, summary: "s" };
+        const { components, dataModel } = renderForm(form, binding);
+        const host = checkSubmission({ form, binding, submitted: dataModel.payload });
+        fc.pre(host.action === "accept" && !knownDivergence(schema, dataModel.payload as Record<string, unknown>));
+        expect(failingChecks(acceptChecks(components as unknown as Array<Record<string, unknown>>), dataModel)).toEqual(
+          [],
+        );
+      }),
+      runs(400),
+    );
   }, 600_000);
 });

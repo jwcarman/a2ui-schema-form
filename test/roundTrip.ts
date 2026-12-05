@@ -2,12 +2,30 @@
 // schema the form was rendered from. Nothing may be invented; what the client can't check is listed, because the host
 // must enforce it.
 import { surfaceSchema, type CatalogDocument, type SurfaceComponent } from "@jwcarman/a2ui-surface-schema";
-import { basicBinding, buildFormTree, checkElicitationSchema, renderForm, type Binding, type JsonSchema, type Meta } from "../src";
+import {
+  basicBinding,
+  buildFormTree,
+  checkElicitationSchema,
+  renderForm,
+  type Binding,
+  type JsonSchema,
+  type Meta,
+} from "../src";
 import { fields } from "../src/render";
 import basic from "./fixtures/basic-catalog.json";
 
 const basicCatalog = basic as unknown as CatalogDocument;
-const CONSTRAINTS = ["minLength", "maxLength", "pattern", "format", "minimum", "maximum", "multipleOf", "minItems", "maxItems"];
+const CONSTRAINTS = [
+  "minLength",
+  "maxLength",
+  "pattern",
+  "format",
+  "minimum",
+  "maximum",
+  "multipleOf",
+  "minItems",
+  "maxItems",
+];
 
 function schemaAt(schema: JsonSchema, pointer: string): JsonSchema | undefined {
   let current: JsonSchema | undefined = schema;
@@ -37,14 +55,15 @@ export function roundTrip(
     const expected = binding.encoding?.(field)?.schema ?? { type: field.schema.type };
     // A catalog number (the Slider's value) can't say "integer": the host checks it.
     if (expected.type === "integer" && surface?.type === "number") clientCannotCheck.push(`${field.pointer} integer`);
-    else if (surface?.type !== expected.type) mismatches.push(`${field.pointer}: ${String(surface?.type)} != ${String(expected.type)}`);
+    else if (surface?.type !== expected.type)
+      mismatches.push(`${field.pointer}: ${String(surface?.type)} != ${String(expected.type)}`);
     for (const keyword of CONSTRAINTS) {
       if (surface?.[keyword] !== undefined && surface[keyword] !== field.schema[keyword] && keyword !== "pattern") {
         invented.push(`${field.pointer} ${keyword}`);
       }
-      if (field.schema[keyword] !== undefined && surface?.[keyword] === undefined) clientCannotCheck.push(`${field.pointer} ${keyword}`);
+      if (field.schema[keyword] !== undefined && surface?.[keyword] === undefined)
+        clientCannotCheck.push(`${field.pointer} ${keyword}`);
     }
   }
   return { form, derived, mismatches, invented, clientCannotCheck };
 }
-

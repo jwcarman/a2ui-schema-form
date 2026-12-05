@@ -89,7 +89,12 @@ const ALPHANUMERIC = /[A-Za-z0-9]/;
  * One item of a class at `i`: where the next starts, and the character a following `-` would range from. Undefined
  * when the item isn't plainly safe.
  */
-function classItem(pattern: string, i: number, first: number, previous: string | undefined): { next: number; previous: string | undefined } | undefined {
+function classItem(
+  pattern: string,
+  i: number,
+  first: number,
+  previous: string | undefined,
+): { next: number; previous: string | undefined } | undefined {
   const c = pattern[i] as string;
   if (c === "\\") return CLASS_ESCAPES.test(pattern[i + 1] ?? "") ? { next: i + 2, previous: undefined } : undefined;
   if (c === "-" && i !== first && pattern[i + 1] !== "]") {

@@ -70,19 +70,28 @@ export function createHost(options: HostOptions): Host {
   return async (url, body) => {
     const modules = await options.modules();
     const { lib } = modules;
-    const binding = url.searchParams.get("catalog") === "basic" ? lib.basicBinding : lib.chakraBinding(CHAKRA_CATALOG_ID);
+    const binding =
+      url.searchParams.get("catalog") === "basic" ? lib.basicBinding : lib.chakraBinding(CHAKRA_CATALOG_ID);
     if (url.pathname.endsWith("/api/form")) {
       // The agent called request_confirmation; the host renders the form from the registered schema.
       const rendered = lib.renderForm(modules.form, binding);
       return { messages: surface("confirm", binding.catalogId, rendered) };
     }
     if (url.pathname.endsWith("/api/accept")) {
-      return lib.acceptSubmission({ form: modules.form, binding, actionId: ACTION_ID, submitted: body.payload, secret: SECRET });
+      return lib.acceptSubmission({
+        form: modules.form,
+        binding,
+        actionId: ACTION_ID,
+        submitted: body.payload,
+        secret: SECRET,
+      });
     }
     if (url.pathname.endsWith("/api/execute")) {
       // The target tool: runs only with a payload whose token verifies.
       const ok = typeof body.token === "string" && lib.verifyConfirmation(SECRET, body.token, ACTION_ID, body.payload);
-      return ok ? { ok: true, claimNumber: "CLM-2026-004211" } : { ok: false, error: "Refused: the confirmation token doesn't match this payload." };
+      return ok
+        ? { ok: true, claimNumber: "CLM-2026-004211" }
+        : { ok: false, error: "Refused: the confirmation token doesn't match this payload." };
     }
     try {
       return await mcpRoute(url, body, modules, binding);
@@ -93,38 +102,50 @@ export function createHost(options: HostOptions): Host {
 
   async function mcpRoute(url: URL, body: Record<string, unknown>, { lib, mcp }: HostModules, binding: Binding) {
     if (url.pathname.endsWith("/api/mcp/servers")) {
-      return Object.entries(options.servers).map(([id, spec]) => ({ id, label: spec.label, description: spec.description, tools: spec.tools }));
+      return Object.entries(options.servers).map(([id, spec]) => ({
+        id,
+        label: spec.label,
+        description: spec.description,
+        tools: spec.tools,
+      }));
     }
     if (url.pathname.endsWith("/api/mcp/call")) {
       const connected = await client(String(body.server));
       const params: Record<string, unknown> = { name: body.tool, arguments: body.arguments ?? {} };
       if (body.inputResponses !== undefined) params.inputResponses = body.inputResponses;
       if (body.requestState !== undefined) params.requestState = body.requestState;
-      const result = (await connected.callTool(params as never, { allowInputRequired: true })) as Record<string, unknown>;
+      const result = (await connected.callTool(params as never, { allowInputRequired: true })) as Record<
+        string,
+        unknown
+      >;
       if (result.resultType !== "input_required") return { kind: "complete", result };
-      const requests = Object.entries(result.inputRequests as Record<string, { method: string; params: Record<string, unknown> }>).map(
-        ([key, request]) => {
-          if (request.method !== "elicitation/create") return { key, kind: "unsupported", method: request.method };
-          if (request.params.mode === "url") return { key, kind: "url", message: request.params.message, url: request.params.url };
-          const info = connected.getServerVersion() as { title?: string; name?: string } | undefined;
-          const form = mcp.elicitationForm(request.params as unknown as ElicitationFormParams, { serverName: info?.title ?? info?.name });
-          const id = crypto.randomUUID();
-          pending.set(id, { form, binding });
-          return {
-            key,
-            kind: "form",
-            id,
-            message: request.params.message,
-            requestedSchema: request.params.requestedSchema,
-            messages: surface(`elicit-${id}`, binding.catalogId, lib.renderForm(form, binding)),
-          };
-        },
-      );
+      const requests = Object.entries(
+        result.inputRequests as Record<string, { method: string; params: Record<string, unknown> }>,
+      ).map(([key, request]) => {
+        if (request.method !== "elicitation/create") return { key, kind: "unsupported", method: request.method };
+        if (request.params.mode === "url")
+          return { key, kind: "url", message: request.params.message, url: request.params.url };
+        const info = connected.getServerVersion() as { title?: string; name?: string } | undefined;
+        const form = mcp.elicitationForm(request.params as unknown as ElicitationFormParams, {
+          serverName: info?.title ?? info?.name,
+        });
+        const id = crypto.randomUUID();
+        pending.set(id, { form, binding });
+        return {
+          key,
+          kind: "form",
+          id,
+          message: request.params.message,
+          requestedSchema: request.params.requestedSchema,
+          messages: surface(`elicit-${id}`, binding.catalogId, lib.renderForm(form, binding)),
+        };
+      });
       return { kind: "input_required", requestState: result.requestState, requests, raw: result };
     }
     if (url.pathname.endsWith("/api/mcp/answer")) {
       const form = pending.get(String(body.id));
-      if (form === undefined) return { action: "invalid", errors: [{ pointer: "", message: "This form has expired; call the tool again." }] };
+      if (form === undefined)
+        return { action: "invalid", errors: [{ pointer: "", message: "This form has expired; call the tool again." }] };
       const answer = mcp.elicitationResult(body.event as FormEvent, form.form, form.binding);
       if (answer.action !== "invalid") pending.delete(String(body.id));
       return answer;

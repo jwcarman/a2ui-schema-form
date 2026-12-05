@@ -65,40 +65,61 @@ describe("a locked field", () => {
 describe("what a renderer may send back", () => {
   it("decodes a number written into the basic binding's text box (a2ui-chakra's NumberInput does)", () => {
     const form = request({ vehicles: { type: "integer", title: "Vehicles" } });
-    expect(checkSubmission({ form, binding: basicBinding, submitted: { vehicles: 3 } })).toMatchObject({ action: "accept", content: { vehicles: 3 } });
+    expect(checkSubmission({ form, binding: basicBinding, submitted: { vehicles: 3 } })).toMatchObject({
+      action: "accept",
+      content: { vehicles: 3 },
+    });
   });
 
   it("sends a required multi-select's empty list, and asks for an item only when minItems does", () => {
     const tags = { type: "array", title: "Tags", items: { enum: ["a", "b"] } };
     const form = request({ tags }, { schema: { type: "object", properties: { tags }, required: ["tags"] } });
-    const checks = (component(basicBinding, form, "tags")?.["@checks"] ?? []) as Array<{ condition: { "@call": string } }>;
+    const checks = (component(basicBinding, form, "tags")?.["@checks"] ?? []) as Array<{
+      condition: { "@call": string };
+    }>;
     expect(checks.map((check) => check.condition["@call"])).not.toContain("required");
-    expect(checkSubmission({ form, binding: basicBinding, submitted: {} })).toMatchObject({ action: "accept", content: { tags: [] } });
+    expect(checkSubmission({ form, binding: basicBinding, submitted: {} })).toMatchObject({
+      action: "accept",
+      content: { tags: [] },
+    });
   });
 });
 
 describe("provenance", () => {
   it("doesn't ask to check a guess that came with no confidence", () => {
-    const form = request({ city: { type: "string", title: "City" } }, { values: { city: "Columbus" }, meta: { "/city": { source: "inferred" } } });
+    const form = request(
+      { city: { type: "string", title: "City" } },
+      { values: { city: "Columbus" }, meta: { "/city": { source: "inferred" } } },
+    );
     expect(component(basicBinding, form, "city__caption")).toMatchObject({ text: "Agent's guess" });
     expect(component(chakra, form, "city")).toMatchObject({ description: "Agent's guess" });
   });
 
   it("puts the schema's description first in Chakra, then marks a default", () => {
-    const form = request({ vehicles: { type: "integer", title: "Vehicles", description: "Yours included", default: 2 } });
+    const form = request({
+      vehicles: { type: "integer", title: "Vehicles", description: "Yours included", default: 2 },
+    });
     expect(component(chakra, form, "vehicles")).toMatchObject({ description: "Yours included · Default" });
   });
 });
 
 describe("the form tree", () => {
   it("collects every field of one x-ui-group into one section", () => {
-    const tree = buildFormTree(request({ a: { type: "string", "x-ui-group": "Where" }, b: { type: "string", "x-ui-group": "Where" } }));
+    const tree = buildFormTree(
+      request({ a: { type: "string", "x-ui-group": "Where" }, b: { type: "string", "x-ui-group": "Where" } }),
+    );
     expect(tree.fields).toHaveLength(1);
-    expect(tree.fields[0]).toMatchObject({ kind: "section", label: "Where", children: [{ pointer: "/a" }, { pointer: "/b" }] });
+    expect(tree.fields[0]).toMatchObject({
+      kind: "section",
+      label: "Where",
+      children: [{ pointer: "/a" }, { pointer: "/b" }],
+    });
   });
 
   it("keeps x-ui-help as the field's help", () => {
-    expect(buildFormTree(request({ a: { type: "string", "x-ui-help": "As on your card" } })).fields[0]).toMatchObject({ help: "As on your card" });
+    expect(buildFormTree(request({ a: { type: "string", "x-ui-help": "As on your card" } })).fields[0]).toMatchObject({
+      help: "As on your card",
+    });
   });
 
   it("labels an untitled oneOf option with its value, and an enum value enumNames doesn't name", () => {
@@ -109,7 +130,12 @@ describe("the form tree", () => {
       }),
     );
     expect(tree.fields[0]).toMatchObject({ options: [{ value: "x", label: "x" }] });
-    expect(tree.fields[1]).toMatchObject({ options: [{ value: "p", label: "Pea" }, { value: "q", label: "q" }] });
+    expect(tree.fields[1]).toMatchObject({
+      options: [
+        { value: "p", label: "Pea" },
+        { value: "q", label: "q" },
+      ],
+    });
   });
 
   it("gives an object with no properties an empty section, and an array with no items no options", () => {
@@ -152,14 +178,20 @@ describe("checkElicitationSchema", () => {
 
 describe("renderForm", () => {
   it("refuses a binding that adds the same component twice", () => {
-    const broken: Binding = { ...basicBinding, nodes: { ...basicBinding.nodes, text: (_node, ctx) => ctx.add({ id: "same", component: "Text" }) } };
+    const broken: Binding = {
+      ...basicBinding,
+      nodes: { ...basicBinding.nodes, text: (_node, ctx) => ctx.add({ id: "same", component: "Text" }) },
+    };
     expect(() => renderForm(request({ a: { type: "string" }, b: { type: "string" } }), broken)).toThrow(
       `Binding ${basicBinding.catalogId} added component "same" twice.`,
     );
   });
 
   it("names the form's own id form, and reads the whole document at the empty pointer", () => {
-    const framed: Binding = { ...basicBinding, frame: (_tree, ids, ctx) => ctx.add({ id: ctx.id(""), component: "Column", children: ids }) };
+    const framed: Binding = {
+      ...basicBinding,
+      frame: (_tree, ids, ctx) => ctx.add({ id: ctx.id(""), component: "Column", children: ids }),
+    };
     expect(renderForm(request({ a: { type: "string" } }), framed).components[0]?.id).toBe("form");
     expect(readPointer({ a: 1 }, "")).toEqual({ a: 1 });
   });

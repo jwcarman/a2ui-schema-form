@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'docs/**'
-      - 'mkdocs.yml'
-      - 'src/**'
-      - 'demo/**'
-      - 'package-lock.json'
-      - '.github/workflows/docs.yml'
+      - "docs/**"
+      - "mkdocs.yml"
+      - "src/**"
+      - "demo/**"
+      - "package-lock.json"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
           ref: main
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
+          python-version: "3.13"
       # every package pinned by hash (docs/requirements.in says how to regenerate it)
       - name: Install MkDocs Material
         run: pip install --require-hashes --only-binary ':all:' -r docs/requirements.txt

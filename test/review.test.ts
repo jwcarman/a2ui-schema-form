@@ -17,7 +17,12 @@ import { fitsA2uiRegex } from "../src/bindings/a2uiRegex";
 import { plainText } from "../src/bindings/plainText";
 
 const chakra = chakraBinding("https://example.test/chakra/v1");
-const form = (schema: JsonSchema, extra: Partial<FormRequest> = {}): FormRequest => ({ schema, values: {}, summary: "s", ...extra });
+const form = (schema: JsonSchema, extra: Partial<FormRequest> = {}): FormRequest => ({
+  schema,
+  values: {},
+  summary: "s",
+  ...extra,
+});
 const problems = (schema: unknown) =>
   checkElicitationSchema(schema as JsonSchema, { problems: "collect" }).problems.map((p) => [p.code, p.at]);
 
@@ -82,7 +87,9 @@ describe("component ids", () => {
   });
 
   it("draw a field x-ui-order names twice only once", () => {
-    const tree = buildFormTree(form({ type: "object", "x-ui-order": ["a", "a"], properties: { a: { type: "string" } } }));
+    const tree = buildFormTree(
+      form({ type: "object", "x-ui-order": ["a", "a"], properties: { a: { type: "string" } } }),
+    );
     expect(tree.fields.map((field) => field.pointer)).toEqual(["/a"]);
   });
 });
@@ -149,7 +156,9 @@ describe("keywords beside a $ref", () => {
   });
 
   it("are fine when they repeat the target's", () => {
-    expect(problems({ type: "object", ...defs, properties: { a: { $ref: "#/$defs/code", maxLength: 10 } } })).toEqual([]);
+    expect(problems({ type: "object", ...defs, properties: { a: { $ref: "#/$defs/code", maxLength: 10 } } })).toEqual(
+      [],
+    );
   });
 });
 
@@ -159,12 +168,22 @@ describe("every form can be submitted", () => {
     required: ["opts"],
     properties: {
       opts: { type: "object", properties: { note: { type: "string" } } },
-      extra: { type: "object", properties: { inner: { type: "object", properties: { x: { type: "string" } } } }, required: ["inner"] },
+      extra: {
+        type: "object",
+        properties: { inner: { type: "object", properties: { x: { type: "string" } } } },
+        required: ["inner"],
+      },
     },
   };
 
   it("sends a required object whose fields were all left empty, and leaves an empty optional one out", () => {
-    expect(checkSubmission({ form: form(schema), binding: basicBinding, submitted: { opts: { note: "" }, extra: { inner: { x: "" } } } })).toEqual({
+    expect(
+      checkSubmission({
+        form: form(schema),
+        binding: basicBinding,
+        submitted: { opts: { note: "" }, extra: { inner: { x: "" } } },
+      }),
+    ).toEqual({
       action: "accept",
       content: { opts: {} },
       changed: [],
@@ -173,26 +192,38 @@ describe("every form can be submitted", () => {
   });
 
   it("marks the object required on the form tree", () => {
-    expect(buildFormTree(form(schema)).fields.map((node) => node.kind === "section" && node.required)).toEqual([true, false]);
+    expect(buildFormTree(form(schema)).fields.map((node) => node.kind === "section" && node.required)).toEqual([
+      true,
+      false,
+    ]);
   });
 
   it("accepts a slider's multiple of 0.1", () => {
-    const slider: JsonSchema = { type: "object", properties: { r: { type: "number", minimum: 0, maximum: 1, multipleOf: 0.1 } } };
+    const slider: JsonSchema = {
+      type: "object",
+      properties: { r: { type: "number", minimum: 0, maximum: 1, multipleOf: 0.1 } },
+    };
     for (const r of [0.3, 0.6, 0.7, 0.1 + 0.2]) {
-      expect(checkSubmission({ form: form(slider), binding: basicBinding, submitted: { r } }), String(r)).toMatchObject({ action: "accept" });
+      expect(checkSubmission({ form: form(slider), binding: basicBinding, submitted: { r } }), String(r)).toMatchObject(
+        { action: "accept" },
+      );
     }
-    expect(checkSubmission({ form: form(slider), binding: basicBinding, submitted: { r: 0.35 } })).toMatchObject({ action: "invalid" });
+    expect(checkSubmission({ form: form(slider), binding: basicBinding, submitted: { r: 0.35 } })).toMatchObject({
+      action: "invalid",
+    });
   });
 });
 
 describe("fitsA2uiRegex", () => {
   it("refuses what reads as tokens but isn't a pattern", () => {
-    for (const pattern of ["*", "+", "^*", "a{1}{1}", "a*{2}", String.raw`\b+`, "a{2,1}"]) expect(fitsA2uiRegex(pattern), pattern).toBe(false);
+    for (const pattern of ["*", "+", "^*", "a{1}{1}", "a*{2}", String.raw`\b+`, "a{2,1}"])
+      expect(fitsA2uiRegex(pattern), pattern).toBe(false);
   });
 });
 
 describe("the re-review's follow-ups", () => {
-  const submit = (schema: JsonSchema, submitted: unknown, binding = basicBinding) => checkSubmission({ form: form(schema), binding, submitted });
+  const submit = (schema: JsonSchema, submitted: unknown, binding = basicBinding) =>
+    checkSubmission({ form: form(schema), binding, submitted });
   const text = (pattern: string): JsonSchema => ({ type: "object", properties: { a: { type: "string", pattern } } });
 
   it("refuses a pattern too long or too big to match quickly", () => {
@@ -207,21 +238,32 @@ describe("the re-review's follow-ups", () => {
   });
 
   it("checks each pattern of a schema with its own, not the first one compiled", () => {
-    const schema: JsonSchema = { type: "object", properties: { a: { type: "string", pattern: "^a$" }, b: { type: "string", pattern: "^b$" } } };
+    const schema: JsonSchema = {
+      type: "object",
+      properties: { a: { type: "string", pattern: "^a$" }, b: { type: "string", pattern: "^b$" } },
+    };
     expect(submit(schema, { a: "a", b: "b" })).toMatchObject({ action: "accept" });
     expect(submit(schema, { a: "a", b: "a" })).toMatchObject({ action: "invalid", errors: [{ pointer: "/b" }] });
   });
 
   it("allows only { const, title } in an option, both strings", () => {
-    for (const option of [{ const: "a", title: 5 }, { const: "a", pattern: "(" }, { const: "a", $ref: "http://x/y" }, { const: "a", not: {} }]) {
-      expect(problems({ type: "object", properties: { a: { type: "string", oneOf: [option] } } }), JSON.stringify(option)).toEqual([
-        ["unsupportedChoice", "/properties/a/oneOf"],
-      ]);
+    for (const option of [
+      { const: "a", title: 5 },
+      { const: "a", pattern: "(" },
+      { const: "a", $ref: "http://x/y" },
+      { const: "a", not: {} },
+    ]) {
+      expect(
+        problems({ type: "object", properties: { a: { type: "string", oneOf: [option] } } }),
+        JSON.stringify(option),
+      ).toEqual([["unsupportedChoice", "/properties/a/oneOf"]]);
     }
   });
 
   it("refuses a required name listed twice, or one an object without properties can't have", () => {
-    expect(problems({ type: "object", required: ["a", "a"], properties: { a: { type: "string" } } })).toEqual([["invalidValue", "/required"]]);
+    expect(problems({ type: "object", required: ["a", "a"], properties: { a: { type: "string" } } })).toEqual([
+      ["invalidValue", "/required"],
+    ]);
     expect(problems({ type: "object", properties: { o: { type: "object", required: ["x"] } } })).toEqual([
       ["requiredUnknownProperty", "/properties/o/required"],
     ]);
@@ -230,20 +272,42 @@ describe("the re-review's follow-ups", () => {
   it("allows floating-point noise in multipleOf, not values that aren't multiples", () => {
     const multiple = (multipleOf: number, n: unknown) =>
       submit({ type: "object", properties: { n: { type: "number", multipleOf } } }, { n }).action;
-    for (const [m, n] of [[0.1, "0.3"], [0.1, 0.1 + 0.2], [0.1, "1000.3"], [0.01, "123456.78"], [0.25, "7.75"], [1e-9, "0.000000003"]] as const) {
+    for (const [m, n] of [
+      [0.1, "0.3"],
+      [0.1, 0.1 + 0.2],
+      [0.1, "1000.3"],
+      [0.01, "123456.78"],
+      [0.25, "7.75"],
+      [1e-9, "0.000000003"],
+    ] as const) {
       expect(multiple(m, n), `${n} of ${m}`).toBe("accept");
     }
-    for (const [m, n] of [[1, "5.0000000001"], [1e6, "1000000.0005"], [0.01, "1e-12"], [0.1, "0.35"], [3, "1e20"], [1e-10, "1e308"]] as const) {
+    for (const [m, n] of [
+      [1, "5.0000000001"],
+      [1e6, "1000000.0005"],
+      [0.01, "1e-12"],
+      [0.1, "0.35"],
+      [3, "1e20"],
+      [1e-10, "1e308"],
+    ] as const) {
       expect(multiple(m, n), `${n} of ${m}`).toBe("invalid");
     }
-    expect(submit({ type: "object", properties: { n: { type: "number", multipleOf: 0.1 } } }, { n: "0.35" })).toMatchObject({
+    expect(
+      submit({ type: "object", properties: { n: { type: "number", multipleOf: 0.1 } } }, { n: "0.35" }),
+    ).toMatchObject({
       errors: [{ pointer: "/n", message: "must be multiple of 0.1" }],
     });
   });
 
   it("shows a locked value exactly, quoting one whose spaces plain text would hide", () => {
     const shown = (value: unknown, binding = basicBinding) => {
-      const rendered = renderForm(form({ type: "object", properties: { a: { type: "string", title: "A" } } }, { values: { a: value }, meta: { "/a": { locked: true } } }), binding);
+      const rendered = renderForm(
+        form(
+          { type: "object", properties: { a: { type: "string", title: "A" } } },
+          { values: { a: value }, meta: { "/a": { locked: true } } },
+        ),
+        binding,
+      );
       const component = rendered.components.find((c) => c.id === (binding === basicBinding ? "a__value" : "a"));
       return binding === basicBinding ? component?.text : component?.value;
     };
@@ -253,7 +317,10 @@ describe("the re-review's follow-ups", () => {
   });
 
   it("draws no horizontal rule for an untitled section", () => {
-    const rendered = renderForm(form({ type: "object", properties: { o: { type: "object", title: "", properties: { a: { type: "string" } } } } }), basicBinding);
+    const rendered = renderForm(
+      form({ type: "object", properties: { o: { type: "object", title: "", properties: { a: { type: "string" } } } } }),
+      basicBinding,
+    );
     expect(rendered.components.find((c) => c.id === "o__heading")?.text).toBe("");
   });
 
@@ -283,7 +350,10 @@ describe("the re-review's follow-ups", () => {
   it("refuses number text a double can't hold as written", () => {
     const integer: JsonSchema = { type: "object", properties: { n: { type: "integer" } } };
     expect(submit(integer, { n: "9007199254740993" })).toMatchObject({ action: "invalid" });
-    expect(submit(integer, { n: "9007199254740991" })).toMatchObject({ action: "accept", content: { n: 9007199254740991 } });
+    expect(submit(integer, { n: "9007199254740991" })).toMatchObject({
+      action: "accept",
+      content: { n: 9007199254740991 },
+    });
     const number: JsonSchema = { type: "object", properties: { n: { type: "number" } } };
     expect(submit(number, { n: "1e-400" })).toMatchObject({ action: "invalid" });
     expect(submit(number, { n: "0.0e5" })).toMatchObject({ action: "accept", content: { n: 0 } });
@@ -301,22 +371,32 @@ describe("the review's minor findings", () => {
     }
     expect(renderForm(request, basicBinding).components.find((c) => c.id === "ssn__value")?.text).toBe("SSN: ••••••••");
     expect(renderForm(request, chakra).components.find((c) => c.id === "ssn")?.value).toBe("••••••••");
-    expect(checkSubmission({ form: request, binding: basicBinding, submitted: {} })).toMatchObject({ content: { ssn: "123-45-6789" } });
+    expect(checkSubmission({ form: request, binding: basicBinding, submitted: {} })).toMatchObject({
+      content: { ssn: "123-45-6789" },
+    });
   });
 
   it("doesn't call a field changed that came back as the form showed it", () => {
     const schema: JsonSchema = {
       type: "object",
       required: ["tags"],
-      properties: { agree: { type: "boolean" }, tags: { type: "array", items: { enum: ["a", "b"] } }, note: { type: "string" } },
+      properties: {
+        agree: { type: "boolean" },
+        tags: { type: "array", items: { enum: ["a", "b"] } },
+        note: { type: "string" },
+      },
     };
     for (const binding of [basicBinding, chakra]) {
-      expect(checkSubmission({ form: form(schema), binding, submitted: { agree: false, tags: [], note: "" } })).toMatchObject({
+      expect(
+        checkSubmission({ form: form(schema), binding, submitted: { agree: false, tags: [], note: "" } }),
+      ).toMatchObject({
         action: "accept",
         content: { agree: false, tags: [] },
         changed: [],
       });
-      expect(checkSubmission({ form: form(schema), binding, submitted: { agree: true, tags: ["a"], note: "hi" } })).toMatchObject({
+      expect(
+        checkSubmission({ form: form(schema), binding, submitted: { agree: true, tags: ["a"], note: "hi" } }),
+      ).toMatchObject({
         changed: ["/agree", "/tags", "/note"],
       });
     }
@@ -328,15 +408,37 @@ describe("the review's minor findings", () => {
         { type: "object", properties: { city: { type: "string" } } },
         { values: { city: "Columbus" }, meta: { "/city": { source: "lookup", confidence: 0.8 } }, lowConfidence },
       );
-    expect(renderForm(request(0.9), basicBinding).components.find((c) => c.id === "city__caption")?.text).toBe("please check");
+    expect(renderForm(request(0.9), basicBinding).components.find((c) => c.id === "city__caption")?.text).toBe(
+      "please check",
+    );
     expect(renderForm(request(0.9), chakra).components.find((c) => c.id === "city")?.description).toBe("please check");
     expect(renderForm(request(0.5), basicBinding).components.find((c) => c.id === "city__caption")).toBeUndefined();
     expect(buildFormTree(request(0.9)).fields[0]).toMatchObject({ status: "toCheck", lowConfidence: true });
   });
 
   it("draws a string with anyOf options as a choice", () => {
-    const tree = buildFormTree(form({ type: "object", properties: { size: { type: "string", anyOf: [{ const: "s", title: "Small" }, { const: "l", title: "Large" }] } } }));
-    expect(tree.fields[0]).toMatchObject({ kind: "choice", multiple: false, options: [{ value: "s", label: "Small" }, { value: "l", label: "Large" }] });
+    const tree = buildFormTree(
+      form({
+        type: "object",
+        properties: {
+          size: {
+            type: "string",
+            anyOf: [
+              { const: "s", title: "Small" },
+              { const: "l", title: "Large" },
+            ],
+          },
+        },
+      }),
+    );
+    expect(tree.fields[0]).toMatchObject({
+      kind: "choice",
+      multiple: false,
+      options: [
+        { value: "s", label: "Small" },
+        { value: "l", label: "Large" },
+      ],
+    });
   });
 
   it("signs [undefined] as [null], as JSON writes it, not as []", () => {

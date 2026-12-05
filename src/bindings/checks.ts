@@ -57,7 +57,8 @@ function textChecks(node: Extract<FieldNode, { kind: "text" | "date" }>, call: A
   const { schema } = node;
   const length = bounds(schema.minLength, schema.maxLength);
   if (length) call("length", length, rangeMessage(node.label, length, "characters"));
-  if (typeof schema.pattern === "string" && fitsA2uiRegex(schema.pattern)) call("regex", { pattern: schema.pattern }, `${node.label} isn't in the expected format.`);
+  if (typeof schema.pattern === "string" && fitsA2uiRegex(schema.pattern))
+    call("regex", { pattern: schema.pattern }, `${node.label} isn't in the expected format.`);
   if (node.kind === "text" && node.variant === "email") call("email", {}, `${node.label} must be an email address.`);
 }
 
@@ -84,7 +85,8 @@ function bounds(min: unknown, max: unknown): { min?: number; max?: number } | un
 
 function rangeMessage(label: string, range: { min?: number; max?: number }, unit: string): string {
   const suffix = unit === "" ? "" : ` ${unit}`;
-  if (range.min !== undefined && range.max !== undefined) return `${label} must be ${range.min} to ${range.max}${suffix}.`;
+  if (range.min !== undefined && range.max !== undefined)
+    return `${label} must be ${range.min} to ${range.max}${suffix}.`;
   if (range.min !== undefined) return `${label} must be at least ${range.min}${suffix}.`;
   return `${label} must be at most ${range.max}${suffix}.`;
 }

@@ -33,15 +33,19 @@ type Claim = Partial<Record<Field, string | number | boolean>>;
 /** The form: every field, the agent's values as defaults, the claim's required fields required. */
 function askForClaim(known: Claim, missing: Field[]) {
   const properties = Object.fromEntries(
-    Object.entries(FIELDS).map(([name, schema]) => [name, known[name as Field] === undefined ? schema : { ...schema, default: known[name as Field] }]),
+    Object.entries(FIELDS).map(([name, schema]) => [
+      name,
+      known[name as Field] === undefined ? schema : { ...schema, default: known[name as Field] },
+    ]),
   );
   const labels = missing.map((name) => FIELDS[name].title.toLowerCase()).join(", ");
   return inputRequired({
     inputRequests: {
       claim: inputRequired.elicit({
-        message: missing.length > 0
-          ? `To file this claim I still need: ${labels}. Please also check what the assistant filled in.`
-          : "Please check the claim before it's filed.",
+        message:
+          missing.length > 0
+            ? `To file this claim I still need: ${labels}. Please also check what the assistant filled in.`
+            : "Please check the claim before it's filed.",
         requestedSchema: { type: "object", properties, required: REQUIRED } as never,
       }),
     },
@@ -54,7 +58,8 @@ export function createClaimsDesk() {
     "file_claim",
     {
       title: "File an insurance claim",
-      description: "Files a first notice of loss. Pass what you know; the user is asked for the rest and confirms all of it.",
+      description:
+        "Files a first notice of loss. Pass what you know; the user is asked for the rest and confirms all of it.",
       inputSchema: fromJsonSchema({ ...claimSchema, required: [] } as never),
     },
     async (args, ctx) => {
@@ -62,17 +67,24 @@ export function createClaimsDesk() {
       const answer = inputResponse(ctx.mcpReq.inputResponses, "claim");
       if (answer.kind === "missing") {
         // Always ask: the user confirms a claim even when the agent knew everything.
-        return askForClaim(known, REQUIRED.filter((name) => known[name] === undefined || known[name] === ""));
+        return askForClaim(
+          known,
+          REQUIRED.filter((name) => known[name] === undefined || known[name] === ""),
+        );
       }
       if (answer.kind === "elicit" && answer.action !== "accept") {
         return { content: [{ type: "text", text: `Not filed: the user chose ${answer.action}.` }], isError: true };
       }
       // The answer comes from the client: validate it against the schema before using it.
-      const claim = acceptedContent(ctx.mcpReq.inputResponses, "claim", fromJsonSchema(claimSchema as never)) as Claim | undefined;
+      const claim = acceptedContent(ctx.mcpReq.inputResponses, "claim", fromJsonSchema(claimSchema as never)) as
+        Claim | undefined;
       if (claim === undefined) {
         // Ask again, keeping what the user typed.
         const typed = { ...known, ...(answer.kind === "elicit" ? (answer.content as Claim) : {}) };
-        return askForClaim(typed, REQUIRED.filter((name) => typed[name] === undefined || typed[name] === ""));
+        return askForClaim(
+          typed,
+          REQUIRED.filter((name) => typed[name] === undefined || typed[name] === ""),
+        );
       }
       const claimNumber = `CLM-2026-${String(Math.floor(Math.random() * 1e6)).padStart(6, "0")}`;
       return {

@@ -2,7 +2,15 @@
 // (NumberInput a number, RadioGroup and Select one string), so the only encodings left are for "not given": "" for
 // text and single choices, null for a number box. Provenance goes in each input's description, under the field.
 import { literal, plainText } from "./plainText.js";
-import { ACCEPT_EVENT, CANCEL_EVENT, DECLINE_EVENT, PAYLOAD_PATH, type Binding, type BindingContext, type Encoding } from "../binding.js";
+import {
+  ACCEPT_EVENT,
+  CANCEL_EVENT,
+  DECLINE_EVENT,
+  PAYLOAD_PATH,
+  type Binding,
+  type BindingContext,
+  type Encoding,
+} from "../binding.js";
 import type { FieldNode, FormTree } from "../types.js";
 import { EMPTY_LIST_AS_MISSING, LIST, UNSET_AS_FALSE } from "./basic.js";
 import { constraintChecks } from "./checks.js";
@@ -55,7 +63,12 @@ export function chakraBinding(catalogId: string): Binding {
           ...describe(node),
         }),
       section: (node, ctx) =>
-        ctx.add({ id: ctx.id(node.pointer), component: "Fieldset", title: node.label, children: node.children.map((child) => ctx.render(child)) }),
+        ctx.add({
+          id: ctx.id(node.pointer),
+          component: "Fieldset",
+          title: node.label,
+          children: node.children.map((child) => ctx.render(child)),
+        }),
     },
     frame: (tree, fieldIds, ctx) => {
       const title = ctx.add({ id: "form__title", component: "Heading", level: 2, text: tree.title });
@@ -74,13 +87,19 @@ export function chakraBinding(catalogId: string): Binding {
           button(ctx, "form__accept", tree.approveLabel, "solid", ACCEPT_EVENT, { payload: { "@path": PAYLOAD_PATH } }),
         ],
       });
-      return ctx.add({ id: "root", component: "Column", gap: "lg", children: [title, summary, status, ...fieldIds, actions] });
+      return ctx.add({
+        id: "root",
+        component: "Column",
+        gap: "lg",
+        children: [title, summary, status, ...fieldIds, actions],
+      });
     },
     encoding: (node) => {
       if (node.kind === "number") return NULL_AS_MISSING;
       if (node.kind === "toggle") return UNSET_AS_FALSE;
       if (node.kind === "choice" && node.multiple) return node.required ? LIST : EMPTY_LIST_AS_MISSING;
-      if (node.kind === "text" || node.kind === "date" || (node.kind === "choice" && !node.multiple)) return EMPTY_AS_MISSING;
+      if (node.kind === "text" || node.kind === "date" || (node.kind === "choice" && !node.multiple))
+        return EMPTY_AS_MISSING;
       return undefined;
     },
   };
@@ -126,13 +145,32 @@ function describe(node: FieldNode): { description?: string } {
 function statusBadges(tree: FormTree, ctx: BindingContext): string[] {
   const { confirmed, toCheck, missing } = tree.status;
   return [
-    ctx.add({ id: "form__confirmed", component: "Badge", tone: "success", icon: "check", text: `${confirmed} confirmed` }),
-    ctx.add({ id: "form__to_check", component: "Badge", tone: "warning", icon: "visibility", text: `${toCheck} to check` }),
+    ctx.add({
+      id: "form__confirmed",
+      component: "Badge",
+      tone: "success",
+      icon: "check",
+      text: `${confirmed} confirmed`,
+    }),
+    ctx.add({
+      id: "form__to_check",
+      component: "Badge",
+      tone: "warning",
+      icon: "visibility",
+      text: `${toCheck} to check`,
+    }),
     ctx.add({ id: "form__missing", component: "Badge", tone: "error", icon: "warning", text: `${missing} missing` }),
   ];
 }
 
-function button(ctx: BindingContext, id: string, label: string, variant: string, event: string, context?: Record<string, unknown>): string {
+function button(
+  ctx: BindingContext,
+  id: string,
+  label: string,
+  variant: string,
+  event: string,
+  context?: Record<string, unknown>,
+): string {
   return ctx.add({
     id,
     component: "Button",

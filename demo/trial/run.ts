@@ -53,14 +53,21 @@ async function connectClaimsDesk(): Promise<Client> {
   const handler = createMcpHandler(() => createClaimsDesk());
   const client = new Client({ name: "a2ui-schema-form-trial", version: "0.0.0" }, CLIENT_OPTIONS);
   // In-process: the transport's fetch is the server's handler.
-  await client.connect(new StreamableHTTPClientTransport(new URL("https://claims-desk.invalid/mcp"), {
-    fetch: (input, init) => handler.fetch(new Request(input, init)),
-  }));
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL("https://claims-desk.invalid/mcp"), {
+      fetch: (input, init) => handler.fetch(new Request(input, init)),
+    }),
+  );
   return client;
 }
 
 /** Calls file_claim, answering every elicitation as the user would. Returns the tool's final text. */
-async function fileClaim(client: Client, args: Record<string, unknown>, truth: Claim, edits: Set<Field>): Promise<{ text: string; filed: boolean }> {
+async function fileClaim(
+  client: Client,
+  args: Record<string, unknown>,
+  truth: Claim,
+  edits: Set<Field>,
+): Promise<{ text: string; filed: boolean }> {
   const info = client.getServerVersion() as { title?: string; name?: string } | undefined;
   let params: Record<string, unknown> = { name: "file_claim", arguments: args };
   for (let round = 0; round < 3; round++) {
@@ -70,7 +77,9 @@ async function fileClaim(client: Client, args: Record<string, unknown>, truth: C
       return { text: content.map((block) => block.text ?? "").join("\n"), filed: result.isError !== true };
     }
     const inputResponses: Record<string, unknown> = {};
-    for (const [key, request] of Object.entries(result.inputRequests as Record<string, { method: string; params: ElicitationFormParams }>)) {
+    for (const [key, request] of Object.entries(
+      result.inputRequests as Record<string, { method: string; params: ElicitationFormParams }>,
+    )) {
       const form = elicitationForm(request.params, { serverName: info?.title ?? info?.name });
       const rendered = renderForm(form, basicBinding);
       // The simulated user: every field set to the claim they mean to file, through the binding's own encodings.
@@ -83,7 +92,8 @@ async function fileClaim(client: Client, args: Record<string, unknown>, truth: C
         writePointer(payload, field.pointer, held);
       }
       const answer = elicitationResult({ name: "accept", context: { payload } }, form, basicBinding);
-      if (answer.action === "invalid") throw new Error(`The simulated user's answer was refused: ${JSON.stringify(answer.errors)}`);
+      if (answer.action === "invalid")
+        throw new Error(`The simulated user's answer was refused: ${JSON.stringify(answer.errors)}`);
       inputResponses[key] = answer;
     }
     params = { ...params, inputResponses, requestState: result.requestState };
@@ -112,14 +122,35 @@ function addUsage(total: Usage, usage: Anthropic.Beta.BetaUsage): void {
 }
 
 function cost(usage: Usage): number {
-  return (usage.input * PRICE.input + usage.output * PRICE.output + usage.cacheWrite * PRICE.cacheWrite + usage.cacheRead * PRICE.cacheRead) / 1e6;
+  return (
+    (usage.input * PRICE.input +
+      usage.output * PRICE.output +
+      usage.cacheWrite * PRICE.cacheWrite +
+      usage.cacheRead * PRICE.cacheRead) /
+    1e6
+  );
 }
 
-async function runChat(anthropic: Anthropic | undefined, client: Client, tool: Anthropic.Beta.BetaTool, chat: TrialChat): Promise<ChatResult> {
+async function runChat(
+  anthropic: Anthropic | undefined,
+  client: Client,
+  tool: Anthropic.Beta.BetaTool,
+  chat: TrialChat,
+): Promise<ChatResult> {
   const usage: Usage = { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 };
   const edits = new Set<Field>();
   const result: ChatResult = {
-    id: chat.id, calls: 0, turns: 0, agentArgs: {}, fields: {}, userEdits: [], filed: false, fallback: false, usage, cost: 0, finalText: "",
+    id: chat.id,
+    calls: 0,
+    turns: 0,
+    agentArgs: {},
+    fields: {},
+    userEdits: [],
+    filed: false,
+    fallback: false,
+    usage,
+    cost: 0,
+    finalText: "",
   };
 
   if (anthropic === undefined) {
@@ -147,9 +178,12 @@ async function runChat(anthropic: Anthropic | undefined, client: Client, tool: A
       });
       addUsage(usage, response.usage);
       if ((response.usage.iterations ?? []).some((entry) => entry.type === "fallback_message")) result.fallback = true;
-      if (response.stop_reason === "refusal") throw new Error(`${chat.id}: refused (${response.stop_details?.category ?? "no category"})`);
+      if (response.stop_reason === "refusal")
+        throw new Error(`${chat.id}: refused (${response.stop_details?.category ?? "no category"})`);
       messages.push({ role: "assistant", content: response.content });
-      const calls = response.content.filter((block): block is Anthropic.Beta.BetaToolUseBlock => block.type === "tool_use");
+      const calls = response.content.filter(
+        (block): block is Anthropic.Beta.BetaToolUseBlock => block.type === "tool_use",
+      );
       if (calls.length === 0) {
         result.finalText = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n");
         break;
@@ -177,10 +211,18 @@ async function runChat(anthropic: Anthropic | undefined, client: Client, tool: A
 }
 
 function report(results: ChatResult[]): string {
-  const count = (outcome: Outcome) => results.reduce((sum, r) => sum + Object.values(r.fields).filter((o) => o === outcome).length, 0);
+  const count = (outcome: Outcome) =>
+    results.reduce((sum, r) => sum + Object.values(r.fields).filter((o) => o === outcome).length, 0);
   const stated = count("right") + count("wrong") + count("missed");
   const unstated = count("leftOut") + count("guessed");
-  const total = results.reduce((acc, r) => ({ cost: acc.cost + r.cost, input: acc.input + r.usage.input + r.usage.cacheRead + r.usage.cacheWrite, output: acc.output + r.usage.output }), { cost: 0, input: 0, output: 0 });
+  const total = results.reduce(
+    (acc, r) => ({
+      cost: acc.cost + r.cost,
+      input: acc.input + r.usage.input + r.usage.cacheRead + r.usage.cacheWrite,
+      output: acc.output + r.usage.output,
+    }),
+    { cost: 0, input: 0, output: 0 },
+  );
   const lines = [
     `Model ${dry ? "(dry run: scripted agent)" : `${MODEL}, effort ${EFFORT}`}, ${results.length} chats.`,
     "",
@@ -199,7 +241,13 @@ function report(results: ChatResult[]): string {
     `Filed: ${results.filter((r) => r.filed).length} of ${results.length}. Mean turns ${(results.reduce((s, r) => s + r.turns, 0) / results.length).toFixed(1)}.`,
     `Tokens: ${total.input} in, ${total.output} out. Cost: $${total.cost.toFixed(4)} total, $${(total.cost / results.length).toFixed(4)} per chat.`,
   ];
-  if (results.some((r) => r.fallback)) lines.push(`A fallback model served part of: ${results.filter((r) => r.fallback).map((r) => r.id).join(", ")}.`);
+  if (results.some((r) => r.fallback))
+    lines.push(
+      `A fallback model served part of: ${results
+        .filter((r) => r.fallback)
+        .map((r) => r.id)
+        .join(", ")}.`,
+    );
   return lines.join("\n");
 }
 

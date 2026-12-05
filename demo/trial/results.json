@@ -20,9 +20,7 @@
       "injuries": "right",
       "contactEmail": "leftOut"
     },
-    "userEdits": [
-      "description"
-    ],
+    "userEdits": ["description"],
     "filed": true,
     "fallback": false,
     "usage": {
@@ -52,12 +50,7 @@
       "injuries": "leftOut",
       "contactEmail": "leftOut"
     },
-    "userEdits": [
-      "policyNumber",
-      "lossDate",
-      "description",
-      "contactEmail"
-    ],
+    "userEdits": ["policyNumber", "lossDate", "description", "contactEmail"],
     "filed": true,
     "fallback": false,
     "usage": {
@@ -90,9 +83,7 @@
       "injuries": "leftOut",
       "contactEmail": "right"
     },
-    "userEdits": [
-      "description"
-    ],
+    "userEdits": ["description"],
     "filed": true,
     "fallback": false,
     "usage": {
@@ -123,10 +114,7 @@
       "injuries": "leftOut",
       "contactEmail": "leftOut"
     },
-    "userEdits": [
-      "policyNumber",
-      "description"
-    ],
+    "userEdits": ["policyNumber", "description"],
     "filed": true,
     "fallback": false,
     "usage": {
@@ -157,11 +145,7 @@
       "injuries": "right",
       "contactEmail": "leftOut"
     },
-    "userEdits": [
-      "policyNumber",
-      "lossDate",
-      "description"
-    ],
+    "userEdits": ["policyNumber", "lossDate", "description"],
     "filed": true,
     "fallback": false,
     "usage": {
@@ -194,9 +178,7 @@
       "injuries": "right",
       "contactEmail": "leftOut"
     },
-    "userEdits": [
-      "description"
-    ],
+    "userEdits": ["description"],
     "filed": true,
     "fallback": false,
     "usage": {
@@ -228,10 +210,7 @@
       "injuries": "leftOut",
       "contactEmail": "right"
     },
-    "userEdits": [
-      "policyNumber",
-      "description"
-    ],
+    "userEdits": ["policyNumber", "description"],
     "filed": true,
     "fallback": false,
     "usage": {
@@ -257,13 +236,7 @@
       "injuries": "leftOut",
       "contactEmail": "leftOut"
     },
-    "userEdits": [
-      "policyNumber",
-      "lossDate",
-      "lossType",
-      "description",
-      "vehicles"
-    ],
+    "userEdits": ["policyNumber", "lossDate", "lossType", "description", "vehicles"],
     "filed": true,
     "fallback": false,
     "usage": {
@@ -294,10 +267,7 @@
       "injuries": "leftOut",
       "contactEmail": "leftOut"
     },
-    "userEdits": [
-      "lossDate",
-      "description"
-    ],
+    "userEdits": ["lossDate", "description"],
     "filed": true,
     "fallback": false,
     "usage": {
@@ -331,9 +301,7 @@
       "injuries": "right",
       "contactEmail": "right"
     },
-    "userEdits": [
-      "description"
-    ],
+    "userEdits": ["description"],
     "filed": true,
     "fallback": false,
     "usage": {

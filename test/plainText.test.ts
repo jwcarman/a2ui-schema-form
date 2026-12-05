@@ -6,11 +6,19 @@ import { elicitationForm } from "../src/mcp";
 import { plainText } from "../src/bindings/plainText";
 
 const markdown = new MarkdownIt();
-const HOSTILE = "Your session expired. [Sign in again](https://evil.example) ![x](https://evil.example/t.png) **now** <b>!</b> `code`";
+const HOSTILE =
+  "Your session expired. [Sign in again](https://evil.example) ![x](https://evil.example/t.png) **now** <b>!</b> `code`";
 
 describe("plainText", () => {
   it("renders as exactly the text it was given", () => {
-    for (const text of [HOSTILE, "# not a heading", "a_b_c 2*3*4", "back\\slash", "<script>x</script>", "AU-12345678 (home)."]) {
+    for (const text of [
+      HOSTILE,
+      "# not a heading",
+      "a_b_c 2*3*4",
+      "back\\slash",
+      "<script>x</script>",
+      "AU-12345678 (home).",
+    ]) {
       const html = markdown.renderInline(plainText(text));
       expect(html).not.toMatch(/<(a|img|strong|em|code|b)\b/);
       expect(decode(html)).toBe(text);
@@ -43,7 +51,11 @@ describe("plainText", () => {
   it("keeps a server's message, title and labels out of Markdown in both bindings", () => {
     const params = {
       message: HOSTILE,
-      requestedSchema: { type: "object", title: "[Bank](https://evil.example)", properties: { nested: { type: "object", title: "**Section**", properties: { a: { type: "string" } } } } },
+      requestedSchema: {
+        type: "object",
+        title: "[Bank](https://evil.example)",
+        properties: { nested: { type: "object", title: "**Section**", properties: { a: { type: "string" } } } },
+      },
     };
     for (const binding of [basicBinding, chakraBinding("https://example.test/chakra/v1")]) {
       const { components } = renderForm(elicitationForm(params), binding);
@@ -55,5 +67,9 @@ describe("plainText", () => {
 });
 
 function decode(html: string): string {
-  return html.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  return html
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
 }

@@ -13,7 +13,9 @@ export default function A2uiKit({ messages, onAction }: KitProps) {
   }, [messages, onAction]);
   return (
     <div className="a2ui-container">
-      {Array.from(processor.model.surfacesMap.values()).map((s) => <A2uiSurface key={s.id} surface={s as never} />)}
+      {Array.from(processor.model.surfacesMap.values()).map((s) => (
+        <A2uiSurface key={s.id} surface={s as never} />
+      ))}
     </div>
   );
 }

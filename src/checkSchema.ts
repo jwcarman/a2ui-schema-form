@@ -55,7 +55,10 @@ const ANNOTATIONS = new Set(["title", "description", "default", "examples", "rea
  * on `pattern: "("` or `required: "a"` when the user submits, long after the form was shown.
  */
 const VALUES: Record<string, [test: (value: unknown) => boolean, expected: string]> = {
-  required: [(value) => isStrings(value) && new Set(value).size === value.length, "a list of property names, each once"],
+  required: [
+    (value) => isStrings(value) && new Set(value).size === value.length,
+    "a list of property names, each once",
+  ],
   minLength: [isCount, "a whole number, 0 or more"],
   maxLength: [isCount, "a whole number, 0 or more"],
   minItems: [isCount, "a whole number, 0 or more"],
@@ -63,7 +66,10 @@ const VALUES: Record<string, [test: (value: unknown) => boolean, expected: strin
   minimum: [Number.isFinite, "a number"],
   maximum: [Number.isFinite, "a number"],
   multipleOf: [(value) => Number.isFinite(value) && (value as number) > 0, "a number above 0"],
-  pattern: [isHostPattern, "a regular expression both RE2 and JavaScript run, of modest size: no lookaround or backreferences"],
+  pattern: [
+    isHostPattern,
+    "a regular expression both RE2 and JavaScript run, of modest size: no lookaround or backreferences",
+  ],
   title: [isString, "a string"],
   description: [isString, "a string"],
   "x-ui-help": [isString, "a string"],
@@ -125,7 +131,9 @@ class Checker {
     if (typeof schema.$ref === "string") {
       const { $ref: ref, ...siblings } = schema;
       const target = this.target(ref as string, at, refs);
-      return target === undefined ? {} : this.node(this.merge(target, siblings, ref as string, at), at, [...refs, ref as string]);
+      return target === undefined
+        ? {}
+        : this.node(this.merge(target, siblings, ref as string, at), at, [...refs, ref as string]);
     }
     const out = this.keywords(schema, at);
     this.checkLeaf(out, at);
@@ -153,7 +161,11 @@ class Checker {
       }
       const rule = VALUES[keyword];
       if (rule !== undefined && !rule[0](value)) {
-        this.report("invalidValue", `${at}/${keyword}`, `"${keyword}" must be ${rule[1]}, not ${JSON.stringify(value)}.`);
+        this.report(
+          "invalidValue",
+          `${at}/${keyword}`,
+          `"${keyword}" must be ${rule[1]}, not ${JSON.stringify(value)}.`,
+        );
         continue;
       }
       out[keyword] = value;
@@ -168,12 +180,20 @@ class Checker {
       const where = `${at}/properties/${escape(name)}`;
       if (name === "__proto__") {
         // Assigning it would set an object's prototype, not add a key: the form, the payload and Ajv would disagree.
-        this.report("reservedName", where, `"__proto__" can't be a property name: JavaScript objects treat it specially.`);
+        this.report(
+          "reservedName",
+          where,
+          `"__proto__" can't be a property name: JavaScript objects treat it specially.`,
+        );
         continue;
       }
       if (!isObject(property)) {
         // `true` allows any value and `false` none: neither says what field to draw.
-        this.report("notASchema", where, `Property "${name}" is ${JSON.stringify(property)}, not a schema: give it a type.`);
+        this.report(
+          "notASchema",
+          where,
+          `Property "${name}" is ${JSON.stringify(property)}, not a schema: give it a type.`,
+        );
       }
       out[name] = this.node(asSchema(property), where, refs);
     }
@@ -212,7 +232,11 @@ class Checker {
       } else if (ANNOTATIONS.has(keyword) || keyword.startsWith("x-") || !Object.hasOwn(target, keyword)) {
         merged[keyword] = value;
       } else if (JSON.stringify(target[keyword]) !== JSON.stringify(value)) {
-        this.report("refConflict", `${at}/${keyword}`, `"${keyword}" beside $ref differs from the one in "${ref}"; both would apply.`);
+        this.report(
+          "refConflict",
+          `${at}/${keyword}`,
+          `"${keyword}" beside $ref differs from the one in "${ref}"; both would apply.`,
+        );
       }
     }
     return merged;
@@ -221,16 +245,28 @@ class Checker {
   private checkLeaf(schema: JsonSchema, at: string): void {
     const type = schema.type;
     if (type !== undefined && (typeof type !== "string" || !TYPES.has(type))) {
-      this.report("unsupportedType", `${at}/type`, `Type ${JSON.stringify(type)} isn't one of ${[...TYPES].join(", ")}.`);
+      this.report(
+        "unsupportedType",
+        `${at}/type`,
+        `Type ${JSON.stringify(type)} isn't one of ${[...TYPES].join(", ")}.`,
+      );
     }
     this.checkFormat(schema, at);
     this.checkChoices(schema, at);
     const widget = schema["x-ui-widget"];
     if (widget !== undefined && (typeof widget !== "string" || !WIDGETS.has(widget))) {
-      this.report("unknownWidget", `${at}/x-ui-widget`, `Widget ${JSON.stringify(widget)} isn't one of ${[...WIDGETS].join(", ")}.`);
+      this.report(
+        "unknownWidget",
+        `${at}/x-ui-widget`,
+        `Widget ${JSON.stringify(widget)} isn't one of ${[...WIDGETS].join(", ")}.`,
+      );
     }
     if (schema.additionalProperties !== undefined && schema.additionalProperties !== false) {
-      this.report("unsupportedKeyword", `${at}/additionalProperties`, "A form has a fixed set of fields: additionalProperties may only be false.");
+      this.report(
+        "unsupportedKeyword",
+        `${at}/additionalProperties`,
+        "A form has a fixed set of fields: additionalProperties may only be false.",
+      );
     }
   }
 
@@ -243,7 +279,11 @@ class Checker {
         "A credential can't be asked for in a form (MCP 2026-07-28); collect it with URL mode elicitation instead.",
       );
     } else if (format !== undefined && (typeof format !== "string" || !FORMATS.has(format))) {
-      this.report("unsupportedFormat", `${at}/format`, `Format ${JSON.stringify(format)} isn't one of ${[...FORMATS].join(", ")}.`);
+      this.report(
+        "unsupportedFormat",
+        `${at}/format`,
+        `Format ${JSON.stringify(format)} isn't one of ${[...FORMATS].join(", ")}.`,
+      );
     }
   }
 
@@ -251,15 +291,24 @@ class Checker {
     if (schema.enum !== undefined && !isStrings(schema.enum)) {
       this.report("unsupportedChoice", `${at}/enum`, "An enum's values must be strings.");
     }
-    const labelled = isStrings(schema.enumNames) && Array.isArray(schema.enum) && schema.enumNames.length === schema.enum.length;
+    const labelled =
+      isStrings(schema.enumNames) && Array.isArray(schema.enum) && schema.enumNames.length === schema.enum.length;
     if (schema.enumNames !== undefined && !labelled) {
       this.report("unsupportedChoice", `${at}/enumNames`, "enumNames must be strings, one label for each enum value.");
     }
     if (schema.oneOf !== undefined && !isTitledConsts(schema.oneOf)) {
-      this.report("unsupportedChoice", `${at}/oneOf`, "oneOf is only a list of labelled options: { const, title }, both strings.");
+      this.report(
+        "unsupportedChoice",
+        `${at}/oneOf`,
+        "oneOf is only a list of labelled options: { const, title }, both strings.",
+      );
     }
     if (schema.anyOf !== undefined && !isTitledConsts(schema.anyOf)) {
-      this.report("unsupportedChoice", `${at}/anyOf`, "anyOf is only a list of labelled options: { const, title }, both strings.");
+      this.report(
+        "unsupportedChoice",
+        `${at}/anyOf`,
+        "anyOf is only a list of labelled options: { const, title }, both strings.",
+      );
     }
   }
 
@@ -289,7 +338,11 @@ class Checker {
     const order = schema["x-ui-order"];
     if (order === undefined) return;
     if (!isStrings(order)) {
-      this.report("orderNotAList", `${at}/x-ui-order`, `x-ui-order must be a list of property names, not ${JSON.stringify(order)}.`);
+      this.report(
+        "orderNotAList",
+        `${at}/x-ui-order`,
+        `x-ui-order must be a list of property names, not ${JSON.stringify(order)}.`,
+      );
       return;
     }
     const properties = schema.properties as Record<string, unknown>;

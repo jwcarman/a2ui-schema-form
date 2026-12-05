@@ -14,7 +14,8 @@ export function createHmac(algorithm: "sha256", key: string | Uint8Array) {
       return self;
     },
     digest(encoding: "base64url") {
-      if (encoding !== "base64url") throw new Error(`Only base64url digests are available in the page, not ${encoding}.`);
+      if (encoding !== "base64url")
+        throw new Error(`Only base64url digests are available in the page, not ${encoding}.`);
       const binary = String.fromCharCode(...mac.digest());
       return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     },

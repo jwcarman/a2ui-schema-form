@@ -18,7 +18,9 @@ export default function Material3Kit({ messages, onAction }: KitProps) {
   return (
     // The demo page is light; left on "system", Material follows a dark OS and its text fades into the white page.
     <Material3Provider colorMode="light">
-      {a2ui.surfaces.map((surface) => <A2uiSurface key={surface.id} surface={surface} />)}
+      {a2ui.surfaces.map((surface) => (
+        <A2uiSurface key={surface.id} surface={surface} />
+      ))}
     </Material3Provider>
   );
 }

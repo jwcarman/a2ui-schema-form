@@ -8,9 +8,18 @@ import type { KitProps } from "./types";
 
 export default function ChakraKit({ messages, onAction }: KitProps) {
   const processor = useMemo(() => {
-    const p = new MessageProcessor<ReactCatalogComponent>([createChakraCatalog(demoCatalog), createBasicCatalog()], onAction as never);
+    const p = new MessageProcessor<ReactCatalogComponent>(
+      [createChakraCatalog(demoCatalog), createBasicCatalog()],
+      onAction as never,
+    );
     p.processMessages(messages as ProcessableMessagePayload);
     return p;
   }, [messages, onAction]);
-  return <>{Array.from(processor.model.surfacesMap.values()).map((s) => <A2uiSurface key={s.id} surface={s} />)}</>;
+  return (
+    <>
+      {Array.from(processor.model.surfacesMap.values()).map((s) => (
+        <A2uiSurface key={s.id} surface={s} />
+      ))}
+    </>
+  );
 }

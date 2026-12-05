@@ -1,7 +1,8 @@
 // The registered schema for claims.create_fnol and what the agent gathered from "Someone backed into me at the
 // grocery store lot on Tuesday, my bumper's wrecked, nobody got hurt."
 export const form = {
-  summary: "Files a first notice of loss with your insurer. Check the agent's guesses, fill in what's missing, then submit.",
+  summary:
+    "Files a first notice of loss with your insurer. Check the agent's guesses, fill in what's missing, then submit.",
   approveLabel: "Submit claim",
   schema: {
     title: "Report a vehicle claim",
@@ -23,7 +24,11 @@ export const form = {
       location: {
         type: "object",
         title: "Where",
-        properties: { street: { type: "string", title: "Street" }, city: { type: "string", title: "City" }, state: { type: "string", title: "State", maxLength: 2 } },
+        properties: {
+          street: { type: "string", title: "Street" },
+          city: { type: "string", title: "City" },
+          state: { type: "string", title: "State", maxLength: 2 },
+        },
       },
       description: { type: "string", title: "Describe what happened", minLength: 20, "x-ui-widget": "textarea" },
       injuries: { type: "boolean", title: "Anyone injured?" },

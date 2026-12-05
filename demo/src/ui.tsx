@@ -60,7 +60,9 @@ export function Steps({ steps }: { steps: Step[] }) {
             <Text fontWeight="medium" color={step.state === "waiting" ? "fg.muted" : "fg"} textStyle="sm">
               {step.label}
             </Text>
-            <Text color="fg.muted" textStyle="xs">{step.detail}</Text>
+            <Text color="fg.muted" textStyle="xs">
+              {step.detail}
+            </Text>
           </Box>
         </Flex>
       ))}
@@ -70,17 +72,36 @@ export function Steps({ steps }: { steps: Step[] }) {
 
 /** What went over the wire, newest first; each body opens on click. */
 export function WireLog({ entries, empty }: { entries: LogEntry[]; empty: string }) {
-  if (entries.length === 0) return <Text color="fg.muted" textStyle="sm">{empty}</Text>;
+  if (entries.length === 0)
+    return (
+      <Text color="fg.muted" textStyle="sm">
+        {empty}
+      </Text>
+    );
   const arrow = { out: "→", in: "←", local: "·" } as const;
   return (
     <Stack gap="2">
       {entries.map((entry, index) => (
         <Box key={entries.length - index} as="details" borderWidth="1px" rounded="lg" bg="bg" open={index === 0}>
           <Flex as="summary" px="3" py="2" gap="2" align="center" cursor="pointer">
-            <Text color="fg.subtle" fontFamily="mono" w="3">{arrow[entry.direction ?? "local"]}</Text>
-            <Badge colorPalette={entry.tone} variant="subtle">{entry.title}</Badge>
+            <Text color="fg.subtle" fontFamily="mono" w="3">
+              {arrow[entry.direction ?? "local"]}
+            </Text>
+            <Badge colorPalette={entry.tone} variant="subtle">
+              {entry.title}
+            </Badge>
           </Flex>
-          <Code display="block" whiteSpace="pre-wrap" fontSize="xs" px="3" py="2" bg="bg.subtle" roundedBottom="lg" maxH="72" overflow="auto">
+          <Code
+            display="block"
+            whiteSpace="pre-wrap"
+            fontSize="xs"
+            px="3"
+            py="2"
+            bg="bg.subtle"
+            roundedBottom="lg"
+            maxH="72"
+            overflow="auto"
+          >
             {JSON.stringify(entry.body, null, 2)}
           </Code>
         </Box>
@@ -93,7 +114,11 @@ export function SectionTitle({ title, children }: { title: string; children?: Re
   return (
     <Box mb="4">
       <Heading size="lg">{title}</Heading>
-      {children && <Text color="fg.muted" textStyle="sm" mt="1">{children}</Text>}
+      {children && (
+        <Text color="fg.muted" textStyle="sm" mt="1">
+          {children}
+        </Text>
+      )}
     </Box>
   );
 }

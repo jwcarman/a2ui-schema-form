@@ -40,13 +40,16 @@ export interface ElicitationFormOptions {
 export function elicitationForm(params: ElicitationFormParams, options: ElicitationFormOptions = {}): FormRequest {
   const mode = (params as { mode?: string }).mode;
   if (mode !== undefined && mode !== "form") {
-    throw new Error(`elicitationForm takes form-mode requests; this one is mode "${mode}". Open its url instead of rendering a form.`);
+    throw new Error(
+      `elicitationForm takes form-mode requests; this one is mode "${mode}". Open its url instead of rendering a form.`,
+    );
   }
   const schemaTitle = typeof params.requestedSchema.title === "string" ? params.requestedSchema.title : undefined;
   return {
     schema: params.requestedSchema,
     values: {},
-    title: options.serverName !== undefined ? `${options.serverName} needs your input` : (schemaTitle ?? "Input requested"),
+    title:
+      options.serverName !== undefined ? `${options.serverName} needs your input` : (schemaTitle ?? "Input requested"),
     summary: params.message,
     approveLabel: options.approveLabel ?? "Submit",
   };
@@ -56,11 +59,17 @@ export function elicitationForm(params: ElicitationFormParams, options: Elicitat
  * The ElicitResult for a form event. Accept is re-validated against the requested schema first; when that fails the
  * result is `invalid` and nothing should be sent to the server yet: show the errors and let the user fix them.
  */
-export function elicitationResult(event: FormEvent, form: FormRequest, binding: Binding): ElicitationResult | SubmissionErrors {
+export function elicitationResult(
+  event: FormEvent,
+  form: FormRequest,
+  binding: Binding,
+): ElicitationResult | SubmissionErrors {
   if (event.name === DECLINE_EVENT) return { action: "decline" };
   if (event.name === CANCEL_EVENT) return { action: "cancel" };
   if (event.name !== ACCEPT_EVENT) {
-    throw new Error(`"${event.name}" isn't one of the form's events (${ACCEPT_EVENT}, ${DECLINE_EVENT}, ${CANCEL_EVENT}).`);
+    throw new Error(
+      `"${event.name}" isn't one of the form's events (${ACCEPT_EVENT}, ${DECLINE_EVENT}, ${CANCEL_EVENT}).`,
+    );
   }
   const checked = checkSubmission({ form, binding, submitted: event.context?.payload });
   if (checked.action === "invalid") return checked;
