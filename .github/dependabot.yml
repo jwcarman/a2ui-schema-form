@@ -1,0 +1,94 @@
+version: 2
+updates:
+  # The library
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "automated"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    groups:
+      # ajv, ajv-formats and re2js run on every host: each update is its own review.
+      dev-dependencies:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # The demo and its e2e tests (installs with legacy-peer-deps, from demo/.npmrc)
+  - package-ecosystem: "npm"
+    directory: "/demo"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "demo"
+      - "automated"
+    commit-message:
+      prefix: "deps(demo)"
+    groups:
+      # The renderers move together and break in the same place: the kits' e2e tests.
+      a2ui:
+        patterns:
+          - "@a2ui/*"
+          - "@jwcarman/*"
+          - "@language-lit/*"
+          - "@chakra-ui/*"
+          - "@emotion/*"
+        update-types:
+          - "minor"
+          - "patch"
+      tooling:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "@a2ui/*"
+          - "@jwcarman/*"
+          - "@language-lit/*"
+          - "@chakra-ui/*"
+          - "@emotion/*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # The docs site (MkDocs Material, pinned by hash in docs/requirements.txt)
+  - package-ecosystem: "pip"
+    directory: "/docs"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "docs"
+      - "automated"
+    commit-message:
+      prefix: "deps(docs)"
+
+  # GitHub Actions (pinned by SHA)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+      - "automated"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
