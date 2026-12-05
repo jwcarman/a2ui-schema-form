@@ -8,6 +8,12 @@ const IN_PAGE = process.env.E2E_PAGES === "1";
 
 /** The badge titles in the log panel, newest first. */
 const log = (page: Page) => page.locator(".chakra-badge");
+/**
+ * Text the form shows, not the log's raw JSON of the same message. The newest log entry is open, and it holds the
+ * server's request, form text included: whether it has rendered yet is a race, so plain getByText would match twice
+ * at times. Results (a claim number, a server's reply) are only in the log, so those are found with getByText.
+ */
+const shown = (page: Page, text: string | RegExp) => page.getByText(text).and(page.locator(":not(code)"));
 
 for (const kit of KITS) {
   test.describe(kit, () => {
@@ -23,7 +29,7 @@ for (const kit of KITS) {
 
     test("tool confirmation: agent text shows as plain text", async ({ page }) => {
       await page.goto(`/?demo=confirm&kit=${kit}`);
-      await expect(page.getByText("Report a vehicle claim")).toBeVisible();
+      await expect(shown(page, "Report a vehicle claim")).toBeVisible();
       await expect(page.locator("body")).not.toContainText("\\");
     });
 
@@ -31,10 +37,10 @@ for (const kit of KITS) {
       test.skip(IN_PAGE, "The reference server needs Node; the Pages build has only Claims Desk.");
       await page.goto(`/?demo=mcp&kit=${kit}`);
       await page.getByRole("button", { name: "trigger-multi-step-elicitation" }).click();
-      await expect(page.getByText("What is your name?")).toBeVisible();
+      await expect(shown(page, "What is your name?")).toBeVisible();
       await page.locator("input:not([type=checkbox]):not([type=radio])").first().fill("Ada");
       await page.getByRole("button", { name: "Submit" }).click();
-      await expect(page.getByText("Thanks, Ada. Which color do you like best?").first()).toBeVisible();
+      await expect(shown(page, "Thanks, Ada. Which color do you like best?").first()).toBeVisible();
       await page.getByText("green", { exact: true }).first().click();
       await page.getByRole("button", { name: "Submit" }).click();
       await expect(log(page).filter({ hasText: /^result$/ })).toBeVisible();
@@ -45,7 +51,7 @@ for (const kit of KITS) {
       test.skip(IN_PAGE, "The reference server needs Node; the Pages build has only Claims Desk.");
       await page.goto(`/?demo=mcp&kit=${kit}`);
       await page.getByRole("button", { name: /^trigger-elicitation-request/ }).click();
-      await expect(page.getByText("Everything Reference Server needs your input")).toBeVisible();
+      await expect(shown(page, "Everything Reference Server needs your input")).toBeVisible();
       await page.locator("input:not([type=checkbox]):not([type=radio])").first().fill("Ada");
       await page.getByRole("button", { name: "Submit" }).click();
       await expect(page.getByText(/User provided the requested information/)).toBeVisible();
@@ -55,7 +61,7 @@ for (const kit of KITS) {
       await page.goto(`/?demo=mcp&kit=${kit}`);
       await page.getByRole("button", { name: /Claims Desk/ }).click();
       await page.getByRole("button", { name: "file_claim" }).click();
-      await expect(page.getByText(/I still need: policy number, date of loss/).first()).toBeVisible();
+      await expect(shown(page, /I still need: policy number, date of loss/).first()).toBeVisible();
       await page.locator("input:not([type=checkbox]):not([type=radio])").first().fill("POL-123456");
       await page.locator("input[type=date]").first().fill("2026-12-01");
       await page.getByRole("button", { name: "Submit" }).click();
