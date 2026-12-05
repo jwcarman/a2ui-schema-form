@@ -58,7 +58,7 @@
     "@a2ui/web_core": "^0.17.0",
     "@jwcarman/a2ui-surface-schema": "^0.1.0",
     "@types/markdown-it": "^14.2.0",
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "^4.11.0",
     "markdown-it": "^14.3.3",
