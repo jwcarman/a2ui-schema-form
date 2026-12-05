@@ -23,12 +23,12 @@ Before opening a feature request, check whether one already exists. If not, open
 
 1. **Fork** the repository and create a new branch from `main`
 2. Make your changes, with tests
-3. Run the checks:
+3. Run the checks (formatting, types, lint and tests):
    ```bash
    npm install
-   npm run typecheck
-   npm test
+   npm run check
    ```
+   `npm run format` fixes the formatting.
 4. If you changed what a form looks like or how it submits, run the demo's end-to-end tests too (see [Testing](#testing))
 5. Open a pull request and describe your changes
 
@@ -59,6 +59,8 @@ validation, confirmation tokens) needs tests for both sides.
 ## Code Style and Conventions
 
 - **TypeScript, strict**: `npm run typecheck` must pass with no errors
+- **Formatting**: Prettier (`npm run format`); CI fails on unformatted code
+- **Linting**: typescript-eslint's strict, type-checked rules (`npm run lint`)
 - **No suppressions**: no `@ts-ignore`, `@ts-expect-error` or `eslint-disable`; fix the underlying issue instead
 - **No star imports**: no `import * as`; import each name you use
 - **Untrusted input stays untrusted**: schemas, values and submissions come from agents, servers and clients. Look up

@@ -28,7 +28,7 @@ Fixes #(issue number)
 <!-- Describe the tests you ran and how to reproduce them -->
 
 - [ ] Unit tests added/updated
-- [ ] `npm run typecheck` and `npm test` pass locally
+- [ ] `npm run check` passes locally (formatting, types, lint, tests)
 - [ ] `npm run e2e` passes in `demo/` (if the rendered form or its submission changed)
 
 ### Test Configuration

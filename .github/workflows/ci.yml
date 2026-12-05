@@ -23,7 +23,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run format:check
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm run test:coverage
       - run: npm run build
       # Fork PRs get no id-token permission, so they skip SonarCloud instead of failing the build.
