@@ -101,13 +101,15 @@ export function writePointer(document: Record<string, unknown>, pointer: string,
   const parts = tokens(pointer);
   // checkElicitationSchema refuses the name; this keeps a tree built without it from reaching Object.prototype.
   if (parts.includes("__proto__")) throw new Error(`Refusing to write "${pointer}": __proto__ isn't a field.`);
+  const last = parts.pop();
+  if (last === undefined) throw new Error("Refusing to write the whole document: a field's pointer names a property.");
   let current = document;
-  for (const token of parts.slice(0, -1)) {
+  for (const token of parts) {
     const next = Object.hasOwn(current, token) ? current[token] : undefined;
     if (typeof next !== "object" || next === null) current[token] = {};
     current = current[token] as Record<string, unknown>;
   }
-  current[parts.at(-1) as string] = value;
+  current[last] = value;
 }
 
 function tokens(pointer: string): string[] {

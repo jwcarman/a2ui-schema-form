@@ -1,7 +1,7 @@
 // The shapes this library reads and writes. Everything here is plain JSON.
 
 /** A JSON Schema (2020-12) fragment. */
-export type JsonSchema = { [keyword: string]: unknown };
+export type JsonSchema = Record<string, unknown>;
 
 /** Where a prefilled value came from. */
 export type Source = "user" | "inferred" | "lookup" | "missing";

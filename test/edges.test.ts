@@ -74,9 +74,9 @@ describe("what a renderer may send back", () => {
   it("sends a required multi-select's empty list, and asks for an item only when minItems does", () => {
     const tags = { type: "array", title: "Tags", items: { enum: ["a", "b"] } };
     const form = request({ tags }, { schema: { type: "object", properties: { tags }, required: ["tags"] } });
-    const checks = (component(basicBinding, form, "tags")?.["@checks"] ?? []) as Array<{
+    const checks = (component(basicBinding, form, "tags")?.["@checks"] ?? []) as {
       condition: { "@call": string };
-    }>;
+    }[];
     expect(checks.map((check) => check.condition["@call"])).not.toContain("required");
     expect(checkSubmission({ form, binding: basicBinding, submitted: {} })).toMatchObject({
       action: "accept",

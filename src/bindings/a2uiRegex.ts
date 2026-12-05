@@ -11,7 +11,7 @@ const MAX_PATTERN_CODE_POINTS = 256;
  * so nothing can nest or overlap. A pattern this refuses may still be valid A2UI; it is only left to the host.
  */
 export function fitsA2uiRegex(pattern: string): boolean {
-  if ([...pattern].length > MAX_PATTERN_CODE_POINTS || !compiles(pattern)) return false;
+  if (Array.from(pattern).length > MAX_PATTERN_CODE_POINTS || !compiles(pattern)) return false;
   let variable = 0;
   let i = 0;
   while (i < pattern.length) {
@@ -35,7 +35,10 @@ function compiles(pattern: string): boolean {
 }
 
 /** One piece of a pattern: where the next one starts, and whether it is a quantifier whose count varies. */
-type Token = { next: number; variable: boolean };
+interface Token {
+  next: number;
+  variable: boolean;
+}
 
 /** Unicode mode allows only these escapes (class shorthands, word boundaries, control characters, syntax). */
 const ESCAPES = /[dDwWsSbBntrfv.\\/^$*+?()[\]{}|]/;
@@ -44,7 +47,7 @@ const REFUSED = new Set(["(", ")", "|", "]", "}"]);
 
 /** The token at `i`, or undefined when it isn't plainly safe. */
 function readToken(pattern: string, i: number): Token | undefined {
-  const c = pattern[i] as string;
+  const c = pattern.charAt(i);
   if (c === "\\") return ESCAPES.test(pattern[i + 1] ?? "") ? { next: i + 2, variable: false } : undefined;
   if (c === "[") {
     const end = classEnd(pattern, i);
@@ -95,7 +98,7 @@ function classItem(
   first: number,
   previous: string | undefined,
 ): { next: number; previous: string | undefined } | undefined {
-  const c = pattern[i] as string;
+  const c = pattern.charAt(i);
   if (c === "\\") return CLASS_ESCAPES.test(pattern[i + 1] ?? "") ? { next: i + 2, previous: undefined } : undefined;
   if (c === "-" && i !== first && pattern[i + 1] !== "]") {
     // Inside a class, `-` is a range: allowed only between two letters or digits, in order.

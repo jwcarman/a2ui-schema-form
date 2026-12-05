@@ -8,7 +8,10 @@ import {
   validateRequired,
 } from "../../node_modules/@a2ui/web_core/src/common/basic_functions.js";
 
-type Call = { "@call": string; args?: Record<string, unknown> };
+interface Call {
+  "@call": string;
+  args?: Record<string, unknown>;
+}
 const isCall = (v: unknown): v is Call => typeof v === "object" && v !== null && "@call" in v;
 const isPath = (v: unknown): v is { "@path": string } => typeof v === "object" && v !== null && "@path" in v;
 
@@ -20,9 +23,7 @@ function read(model: unknown, path: string): unknown {
 }
 
 function truthy(result: unknown): boolean {
-  return typeof result === "object" && result !== null && "valid" in result
-    ? Boolean((result as { valid: unknown }).valid)
-    : Boolean(result);
+  return typeof result === "object" && result !== null && "valid" in result ? Boolean(result.valid) : Boolean(result);
 }
 
 export function evaluate(condition: unknown, model: unknown): unknown {
@@ -57,6 +58,6 @@ export function evaluate(condition: unknown, model: unknown): unknown {
 }
 
 /** The checks that fail on this data model, by message. */
-export function failingChecks(checks: Array<{ condition: unknown; message: string }>, model: unknown): string[] {
+export function failingChecks(checks: { condition: unknown; message: string }[], model: unknown): string[] {
   return checks.filter((check) => !truthy(evaluate(check.condition, model))).map((check) => check.message);
 }

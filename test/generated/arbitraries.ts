@@ -14,10 +14,7 @@ const bounds = (integer: boolean) =>
       }),
       fc.option(fc.integer({ min: 0, max: 100 }), { nil: undefined }),
     )
-    .map(
-      ([a, b]) =>
-        (a !== undefined && b !== undefined && a > b ? [b, a] : [a, b]) as [number | undefined, number | undefined],
-    );
+    .map(([a, b]) => (a !== undefined && b !== undefined && a > b ? [b, a] : [a, b]));
 
 const string: fc.Arbitrary<JsonSchema> = fc.oneof(
   fc
@@ -102,10 +99,10 @@ export function value(schema: JsonSchema): fc.Arbitrary<unknown> {
   }
   if (schema.type === "array") {
     const items = schema.items as JsonSchema;
-    const values = (items.enum ?? (items.anyOf as Array<{ const: string }>).map((o) => o.const)) as string[];
+    const values = (items.enum ?? (items.anyOf as { const: string }[]).map((o) => o.const)) as string[];
     return fc.oneof(fc.subarray(values), absent);
   }
-  const values = (schema.enum ?? (schema.oneOf as Array<{ const: string }> | undefined)?.map((o) => o.const)) as
+  const values = (schema.enum ?? (schema.oneOf as { const: string }[] | undefined)?.map((o) => o.const)) as
     string[] | undefined;
   if (values !== undefined) return fc.oneof(fc.constantFrom(...values), absent);
   return fc.oneof(text, absent);

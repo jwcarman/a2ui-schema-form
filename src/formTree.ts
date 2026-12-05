@@ -70,8 +70,7 @@ class Walker {
     const record = isRecord(values) ? values : {};
     const nodes: FormNode[] = [];
     const groups = new Map<string, SectionNode>();
-    for (const name of fieldOrder(schema, properties)) {
-      const property = properties[name] as JsonSchema;
+    for (const [name, property] of fieldOrder(schema, properties)) {
       const value = Object.hasOwn(record, name) ? record[name] : undefined;
       const node = this.property(name, property, value, `${pointer}/${escape(name)}`, required.has(name), locked);
       const group = property["x-ui-group"];
@@ -170,7 +169,7 @@ function leaf(schema: JsonSchema): { kind: FieldNode["kind"] } & Record<string, 
 }
 
 function options(schema: JsonSchema): ChoiceOption[] {
-  const titled = (schema.oneOf ?? schema.anyOf) as Array<{ const: string; title?: string }> | undefined;
+  const titled = (schema.oneOf ?? schema.anyOf) as { const: string; title?: string }[] | undefined;
   if (titled !== undefined)
     return titled.map((option) => ({ value: option.const, label: option.title ?? option.const }));
   // enumNames: the legacy (pre-2025-11-25) way to label enum values, still sent by servers.
@@ -178,10 +177,12 @@ function options(schema: JsonSchema): ChoiceOption[] {
   return ((schema.enum ?? []) as string[]).map((value, index) => ({ value, label: names[index] ?? value }));
 }
 
-function fieldOrder(schema: JsonSchema, properties: Record<string, JsonSchema>): string[] {
+function fieldOrder(schema: JsonSchema, properties: Record<string, JsonSchema>): [string, JsonSchema][] {
   const order = Array.isArray(schema["x-ui-order"]) ? (schema["x-ui-order"] as string[]) : [];
   const named = [...new Set(order)].filter((name) => Object.hasOwn(properties, name));
-  return [...named, ...Object.keys(properties).filter((name) => !named.includes(name))];
+  // x-ui-order's names first, in its order; the rest after, in the schema's. The sort is stable.
+  const rank = (name: string) => (named.includes(name) ? named.indexOf(name) : named.length);
+  return Object.entries(properties).sort(([a], [b]) => rank(a) - rank(b));
 }
 
 function humanize(name: string): string {

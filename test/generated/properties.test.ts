@@ -25,18 +25,19 @@ const RUNS = Number(process.env.PROPERTY_RUNS ?? 1);
 const runs = (n: number) => ({ numRuns: n * RUNS });
 
 const chakraCatalog = chakra as unknown as CatalogDocument;
-const BINDINGS: Array<[string, Binding]> = [
+const chakraKit = chakraBinding("https://example.test/chakra/v1");
+const BINDINGS: [string, Binding][] = [
   ["basic", basicBinding],
-  ["chakra", chakraBinding("https://example.test/chakra/v1")],
+  ["chakra", chakraKit],
 ];
 const schemaAndValues = elicitationSchema.chain((schema) => fc.tuple(fc.constant(schema), values(schema)));
 
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 (addFormats as unknown as (ajv: Ajv2020) => void)(ajv);
 
-type Checks = Array<{ condition: unknown; message: string }>;
-const acceptChecks = (components: Array<Record<string, unknown>>): Checks =>
-  ((components.find((c) => c.id === "form__accept") ?? {})["@checks"] as Checks | undefined) ?? [];
+type Checks = { condition: unknown; message: string }[];
+const acceptChecks = (components: Record<string, unknown>[]): Checks =>
+  (components.find((c) => c.id === "form__accept")?.["@checks"] as Checks | undefined) ?? [];
 
 /**
  * Where @a2ui/web_core's validators are stricter than JSON Schema, so the client may refuse what the host accepts.
@@ -49,7 +50,7 @@ function knownDivergence(schema: JsonSchema, payload: Record<string, unknown>): 
   const properties = schema.properties as Record<string, JsonSchema>;
   return Object.entries(payload).some(([name, value]) => {
     if (typeof value !== "string") return false;
-    const astral = [...value].length !== value.length;
+    const astral = Array.from(value).length !== value.length;
     const oneLetterTld = properties[name]?.format === "email" && /\.[^.]$/.test(value);
     return astral || oneLetterTld;
   });
@@ -69,7 +70,7 @@ describe("every generated elicitation schema", () => {
     fc.assert(
       fc.property(schemaAndValues, ([schema, vals]) => {
         expect(roundTrip(schema, vals)).toMatchObject({ mismatches: [], invented: [] });
-        expect(roundTrip(schema, vals, {}, BINDINGS[1]![1], chakraCatalog)).toMatchObject({
+        expect(roundTrip(schema, vals, {}, chakraKit, chakraCatalog)).toMatchObject({
           mismatches: [],
           invented: [],
         });
@@ -88,12 +89,15 @@ describe.each(BINDINGS)("the %s binding", (_name, binding) => {
         const form = { schema, values: vals, summary: "s" };
         const { dataModel } = renderForm(form, binding);
         const result = checkSubmission({ form, binding, submitted: dataModel.payload });
-        if (result.action !== "accept") return void expect(result.errors).toEqual([]);
+        if (result.action !== "accept") {
+          expect(result.errors).toEqual([]);
+          return;
+        }
         // A checkbox can't be unanswered (false), and a required list is there even when empty.
         const properties = schema.properties as Record<string, JsonSchema>;
         const required = (schema.required ?? []) as string[];
         const filled = Object.fromEntries(
-          Object.entries(properties).flatMap(([name, s]): Array<[string, unknown]> => {
+          Object.entries(properties).flatMap(([name, s]): [string, unknown][] => {
             const empty = Array.isArray(vals[name]) && (vals[name] as unknown[]).length === 0;
             // An optional list left empty is "not given".
             if (vals[name] !== undefined && !(empty && !required.includes(name))) return [[name, vals[name]]];
@@ -115,10 +119,8 @@ describe.each(BINDINGS)("the %s binding", (_name, binding) => {
         const form = { schema, values: vals, summary: "s" };
         const { components, dataModel } = renderForm(form, binding);
         const host = checkSubmission({ form, binding, submitted: dataModel.payload });
-        fc.pre(host.action === "accept" && !knownDivergence(schema, dataModel.payload as Record<string, unknown>));
-        expect(failingChecks(acceptChecks(components as unknown as Array<Record<string, unknown>>), dataModel)).toEqual(
-          [],
-        );
+        fc.pre(host.action === "accept" && !knownDivergence(schema, dataModel.payload));
+        expect(failingChecks(acceptChecks(components as unknown as Record<string, unknown>[]), dataModel)).toEqual([]);
       }),
       runs(400),
     );

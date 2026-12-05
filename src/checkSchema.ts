@@ -130,10 +130,8 @@ class Checker {
   private node(schema: JsonSchema, at: string, refs: string[]): JsonSchema {
     if (typeof schema.$ref === "string") {
       const { $ref: ref, ...siblings } = schema;
-      const target = this.target(ref as string, at, refs);
-      return target === undefined
-        ? {}
-        : this.node(this.merge(target, siblings, ref as string, at), at, [...refs, ref as string]);
+      const target = this.target(ref, at, refs);
+      return target === undefined ? {} : this.node(this.merge(target, siblings, ref, at), at, [...refs, ref]);
     }
     const out = this.keywords(schema, at);
     this.checkLeaf(out, at);

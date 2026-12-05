@@ -3,7 +3,10 @@
 import type { FieldNode } from "../types.js";
 import { fitsA2uiRegex } from "./a2uiRegex.js";
 
-export type Check = { condition: Record<string, unknown>; message: string };
+export interface Check {
+  condition: Record<string, unknown>;
+  message: string;
+}
 
 /** Matches what a number box may hold as text: digits, an optional fraction and an exponent, as JSON writes them. */
 export const INTEGER_PATTERN = String.raw`^-?[0-9]+([eE]\+?[0-9]+)?$`;

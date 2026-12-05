@@ -75,8 +75,16 @@ describe("a schema can't reach Object.prototype", () => {
 
   it("never writes through __proto__", () => {
     const document: Record<string, unknown> = {};
-    expect(() => writePointer(document, "/__proto__/polluted", "yes")).toThrow("__proto__ isn't a field");
+    expect(() => {
+      writePointer(document, "/__proto__/polluted", "yes");
+    }).toThrow("__proto__ isn't a field");
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it("never replaces the whole document", () => {
+    expect(() => {
+      writePointer({}, "", "yes");
+    }).toThrow("Refusing to write the whole document");
   });
 
   it("ignores a submitted __proto__ key", () => {

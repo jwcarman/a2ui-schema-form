@@ -145,17 +145,22 @@ export const UNSET_AS_FALSE: Encoding = {
 
 /** A required multi-select always sends its list: an empty one is an answer (minItems decides if it's enough). */
 export const LIST: Encoding = {
-  encode: (value) => (Array.isArray(value) ? value : []),
-  decode: (value) => (Array.isArray(value) ? value : []),
+  encode: (value) => (isList(value) ? value : []),
+  decode: (value) => (isList(value) ? value : []),
   schema: { type: "array", items: { type: "string" } },
 };
 
 /** An optional multi-select left empty is "not given", so its minItems doesn't apply. */
 export const EMPTY_LIST_AS_MISSING: Encoding = {
-  encode: (value) => (Array.isArray(value) ? value : []),
-  decode: (value) => (Array.isArray(value) && value.length > 0 ? value : undefined),
+  encode: (value) => (isList(value) ? value : []),
+  decode: (value) => (isList(value) && value.length > 0 ? value : undefined),
   schema: { type: "array", items: { type: "string" } },
 };
+
+/** Array.isArray, but typed unknown[]: what's in the list is the schema's to check, not the encoding's. */
+function isList(value: unknown): value is unknown[] {
+  return Array.isArray(value);
+}
 
 const ONE_AS_LIST: Encoding = {
   encode: (value) => (typeof value === "string" ? [value] : []),

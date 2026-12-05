@@ -1,7 +1,7 @@
 // Runs a rendered surface back through a2ui-surface-schema and compares what it says the surface holds with the
 // schema the form was rendered from. Nothing may be invented; what the client can't check is listed, because the host
 // must enforce it.
-import { surfaceSchema, type CatalogDocument, type SurfaceComponent } from "@jwcarman/a2ui-surface-schema";
+import { surfaceSchema, type CatalogDocument } from "@jwcarman/a2ui-surface-schema";
 import {
   basicBinding,
   buildFormTree,
@@ -43,8 +43,8 @@ export function roundTrip(
   catalog: CatalogDocument = basicCatalog,
 ) {
   const form = renderForm({ schema, values, meta, summary: "s" }, binding);
-  const derived = surfaceSchema(catalog, form.components as unknown as SurfaceComponent[]);
-  const held = (derived.events.accept?.properties as Record<string, JsonSchema>).payload as JsonSchema;
+  const derived = surfaceSchema(catalog, form.components);
+  const held = defined((derived.events.accept?.properties as Record<string, JsonSchema>).payload, "accept's payload");
   const tree = buildFormTree({ schema: checkElicitationSchema(schema).schema, values, meta, summary: "s" });
   const mismatches: string[] = [];
   const invented: string[] = [];
@@ -66,4 +66,10 @@ export function roundTrip(
     }
   }
   return { form, derived, mismatches, invented, clientCannotCheck };
+}
+
+/** The value, or a failed test naming what was missing. */
+export function defined<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new Error(`Expected ${what}, got undefined.`);
+  return value;
 }

@@ -27,7 +27,7 @@ export interface AcceptRequest extends SubmissionRequest {
 
 export interface SubmissionErrors {
   action: "invalid";
-  errors: Array<{ pointer: string; message: string }>;
+  errors: { pointer: string; message: string }[];
 }
 
 export type SubmissionResult =
@@ -131,7 +131,8 @@ function compiled(schema: object): ValidateFunction {
   let validate = compiledSchemas.get(key);
   if (validate === undefined) {
     validate = ajv.compile(schema);
-    if (compiledSchemas.size >= COMPILED_LIMIT) compiledSchemas.delete(compiledSchemas.keys().next().value as string);
+    const oldest = compiledSchemas.keys().next();
+    if (compiledSchemas.size >= COMPILED_LIMIT && oldest.done !== true) compiledSchemas.delete(oldest.value);
   }
   compiledSchemas.delete(key);
   compiledSchemas.set(key, validate);
@@ -185,7 +186,7 @@ function sameValue(a: unknown, b: unknown): boolean {
 
 function toError(error: ErrorObject): { pointer: string; message: string } {
   const missing =
-    error.keyword === "required" ? `/${String((error.params as { missingProperty: string }).missingProperty)}` : "";
+    error.keyword === "required" ? `/${(error.params as { missingProperty: string }).missingProperty}` : "";
   return { pointer: `${error.instancePath}${missing}`, message: error.message ?? error.keyword };
 }
 
