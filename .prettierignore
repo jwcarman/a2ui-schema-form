@@ -1,0 +1,11 @@
+dist
+coverage
+reports
+site
+test-results
+playwright-report
+demo/dist-pages
+demo/test-results
+package-lock.json
+# MkDocs reads Markdown as Python-Markdown, whose 4-space list indents Prettier rewrites; the prose is formatted by hand.
+*.md
