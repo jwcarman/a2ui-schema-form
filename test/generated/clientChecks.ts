@@ -1,6 +1,12 @@
 // Evaluates a form's A2UI checks the way a renderer does, with @a2ui/web_core's own v1.0 validators, so a test can
 // ask "would the client let the user submit this?" without a browser.
-import * as web from "../../node_modules/@a2ui/web_core/src/common/basic_functions.js";
+import {
+  validateEmail,
+  validateLength,
+  validateNumeric,
+  validateRegex,
+  validateRequired,
+} from "../../node_modules/@a2ui/web_core/src/common/basic_functions.js";
 
 type Call = { "@call": string; args?: Record<string, unknown> };
 const isCall = (v: unknown): v is Call => typeof v === "object" && v !== null && "@call" in v;
@@ -19,11 +25,11 @@ export function evaluate(condition: unknown, model: unknown): unknown {
   if (!isCall(condition)) return condition;
   const args = Object.fromEntries(Object.entries(condition.args ?? {}).map(([k, v]) => [k, Array.isArray(v) ? v.map((x) => evaluate(x, model)) : evaluate(v, model)]));
   switch (condition["@call"]) {
-    case "required": return web.validateRequired(args.value);
-    case "regex": return web.validateRegex(args.value, String(args.pattern));
-    case "length": return web.validateLength(args.value, args.min as number | undefined, args.max as number | undefined);
-    case "numeric": return web.validateNumeric(args.value, args.min as number | undefined, args.max as number | undefined);
-    case "email": return web.validateEmail(args.value);
+    case "required": return validateRequired(args.value);
+    case "regex": return validateRegex(args.value, String(args.pattern));
+    case "length": return validateLength(args.value, args.min as number | undefined, args.max as number | undefined);
+    case "numeric": return validateNumeric(args.value, args.min as number | undefined, args.max as number | undefined);
+    case "email": return validateEmail(args.value);
     case "and": return (args.values as unknown[]).every(truthy);
     case "or": return (args.values as unknown[]).some(truthy);
     case "not": return !truthy(args.value);

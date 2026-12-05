@@ -3,8 +3,8 @@
 // only in the local demo.
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import * as lib from "../../../src/index";
-import * as mcp from "../../../src/mcp";
+import { acceptSubmission, basicBinding, chakraBinding, renderForm, verifyConfirmation } from "../../../src/index";
+import { elicitationForm, elicitationResult } from "../../../src/mcp";
 import { createHost } from "../../host/host";
 import { CLAIMS_DESK, CLIENT_OPTIONS } from "../../host/servers";
 import { createClaimsDesk } from "../../servers/claimsDesk";
@@ -13,7 +13,11 @@ import { form } from "../claim";
 const claimsDesk = createMcpHandler(() => createClaimsDesk());
 
 export const host = createHost({
-  modules: async () => ({ lib, mcp, form }),
+  modules: async () => ({
+    lib: { acceptSubmission, basicBinding, chakraBinding, renderForm, verifyConfirmation },
+    mcp: { elicitationForm, elicitationResult },
+    form,
+  }),
   servers: { claimsDesk: CLAIMS_DESK },
   connect: async () => {
     const client = new Client({ name: "a2ui-schema-form-demo", version: "0.0.0" }, CLIENT_OPTIONS);

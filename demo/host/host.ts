@@ -6,8 +6,16 @@
 // between rounds; the host keeps only the forms it rendered, so an answer is checked against the schema the server
 // sent, never one the browser sends back.
 import type { Client } from "@modelcontextprotocol/client";
-import type * as Library from "../../src/index.ts";
-import type * as Mcp from "../../src/mcp.ts";
+import type {
+  acceptSubmission,
+  basicBinding,
+  Binding,
+  chakraBinding,
+  FormRequest,
+  renderForm,
+  verifyConfirmation,
+} from "../../src/index.ts";
+import type { ElicitationFormParams, elicitationForm, elicitationResult, FormEvent } from "../../src/mcp.ts";
 
 /** Not a secret anywhere it matters: the demo's host runs in the page on the docs site. */
 const SECRET = "demo-secret-not-for-production";
@@ -15,7 +23,18 @@ const ACTION_ID = "claims.create_fnol";
 /** The demo's Chakra catalog id; the browser defines the catalog under the same id (src/catalog.ts). */
 const CHAKRA_CATALOG_ID = "https://a2ui-schema-form.example/demo/chakra/v1";
 
-export type HostModules = { lib: typeof Library; mcp: typeof Mcp; form: Library.FormRequest };
+/** The parts of the library the host uses: the dev server reloads them per request, the page imports them. */
+export type HostModules = {
+  lib: {
+    acceptSubmission: typeof acceptSubmission;
+    basicBinding: typeof basicBinding;
+    chakraBinding: typeof chakraBinding;
+    renderForm: typeof renderForm;
+    verifyConfirmation: typeof verifyConfirmation;
+  };
+  mcp: { elicitationForm: typeof elicitationForm; elicitationResult: typeof elicitationResult };
+  form: FormRequest;
+};
 
 export type McpServerEntry = {
   label: string;
@@ -31,7 +50,7 @@ export type HostOptions = {
   connect: (server: string) => Promise<Client>;
 };
 
-type Pending = { form: Library.FormRequest; binding: Library.Binding };
+type Pending = { form: FormRequest; binding: Binding };
 
 /** Answers one request from the page: its path, query and JSON body in, a JSON-ready value out. */
 export type Host = (url: URL, body: Record<string, unknown>) => Promise<unknown>;
@@ -72,7 +91,7 @@ export function createHost(options: HostOptions): Host {
     }
   };
 
-  async function mcpRoute(url: URL, body: Record<string, unknown>, { lib, mcp }: HostModules, binding: Library.Binding) {
+  async function mcpRoute(url: URL, body: Record<string, unknown>, { lib, mcp }: HostModules, binding: Binding) {
     if (url.pathname.endsWith("/api/mcp/servers")) {
       return Object.entries(options.servers).map(([id, spec]) => ({ id, label: spec.label, description: spec.description, tools: spec.tools }));
     }
@@ -88,7 +107,7 @@ export function createHost(options: HostOptions): Host {
           if (request.method !== "elicitation/create") return { key, kind: "unsupported", method: request.method };
           if (request.params.mode === "url") return { key, kind: "url", message: request.params.message, url: request.params.url };
           const info = connected.getServerVersion() as { title?: string; name?: string } | undefined;
-          const form = mcp.elicitationForm(request.params as unknown as Mcp.ElicitationFormParams, { serverName: info?.title ?? info?.name });
+          const form = mcp.elicitationForm(request.params as unknown as ElicitationFormParams, { serverName: info?.title ?? info?.name });
           const id = crypto.randomUUID();
           pending.set(id, { form, binding });
           return {
@@ -106,7 +125,7 @@ export function createHost(options: HostOptions): Host {
     if (url.pathname.endsWith("/api/mcp/answer")) {
       const form = pending.get(String(body.id));
       if (form === undefined) return { action: "invalid", errors: [{ pointer: "", message: "This form has expired; call the tool again." }] };
-      const answer = mcp.elicitationResult(body.event as Mcp.FormEvent, form.form, form.binding);
+      const answer = mcp.elicitationResult(body.event as FormEvent, form.form, form.binding);
       if (answer.action !== "invalid") pending.delete(String(body.id));
       return answer;
     }
