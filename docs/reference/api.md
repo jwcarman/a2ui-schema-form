@@ -107,7 +107,7 @@ being a JSON Pointer into the schema.
 | `unsupportedKeyword` | a keyword outside the subset |
 | `unsupportedType` | a type outside string, number, integer, boolean, object, array; or an array that isn't of choices |
 | `unsupportedFormat` | a format other than `date`, `date-time`, `email`, `uri` |
-| `unsupportedChoice` | non-string `enum` values or `enumNames`, or a `oneOf` / `anyOf` that isn't a list of `const` + `title` |
+| `unsupportedChoice` | non-string `enum` values or `enumNames`, or a `oneOf` / `anyOf` that isn't a list of options with nothing but a string `const` and `title` |
 | `externalRef` | a `$ref` that isn't into `#/$defs/` |
 | `unknownRef` | a `$ref` naming nothing in `$defs` |
 | `recursiveRef` | a `$ref` that refers to itself |
@@ -116,7 +116,7 @@ being a JSON Pointer into the schema.
 | `unknownWidget` | an `x-ui-widget` other than `textarea`, `radio`, `select` |
 | `orderNotAList` | an `x-ui-order` that isn't a list of property names |
 | `orderUnknownProperty` | `x-ui-order` names a property that doesn't exist |
-| `requiredUnknownProperty` | `required` names a property that doesn't exist |
+| `requiredUnknownProperty` | `required` names a property that doesn't exist (also on an object with no `properties`) |
 
 ### Types
 

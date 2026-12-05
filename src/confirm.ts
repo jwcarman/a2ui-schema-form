@@ -1,7 +1,7 @@
 // The host's side: check what the user approved, then mint a token that binds execution to exactly that payload.
 // Approval is enforced, not cosmetic: the target action runs only with a payload whose token verifies.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
+import { Ajv2020, str, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import type { Binding } from "./binding.js";
 import { checkElicitationSchema } from "./checkSchema.js";
@@ -59,10 +59,31 @@ export type AcceptResult =
   | SubmissionErrors;
 
 // strict is off for the x-ui- keywords; strictNumbers stays on, so NaN and Infinity are never numbers.
-// multipleOfPrecision: 0.3 is a multiple of 0.1, and so is the 0.30000000000000004 a slider sends.
 // code.regExp: every pattern runs in RE2's linear time, so a hostile one can't hang the host (ReDoS).
-const ajv = new Ajv2020({ strict: false, strictNumbers: true, allErrors: true, multipleOfPrecision: 9, code: { regExp: re2 } });
+const ajv = new Ajv2020({ strict: false, strictNumbers: true, allErrors: true, code: { regExp: re2 } });
 (addFormats as unknown as (ajv: Ajv2020) => void)(ajv);
+// Ajv's own multipleOf is exact in binary, so 0.3 isn't a multiple of 0.1; its multipleOfPrecision is absolute, so at
+// 1e-9 it lets 5.0000000001 through as a multiple of 1. This allows only floating-point noise, relative to the size.
+ajv.removeKeyword("multipleOf");
+ajv.addKeyword({
+  keyword: "multipleOf",
+  type: "number",
+  schemaType: "number",
+  error: { message: ({ schemaCode }) => str`must be multiple of ${schemaCode}` },
+  validate: (multiple: number, value: number) => isMultiple(value, multiple),
+});
+
+/** Whether `value / multiple` is a whole number, give or take what binary floating point loses in the division. */
+export function isMultiple(value: number, multiple: number): boolean {
+  const quotient = value / multiple;
+  if (!Number.isFinite(quotient)) return false;
+  // Past 2^53 a quotient has no fraction left to see; the remainder of two doubles is exact.
+  if (Math.abs(quotient) > Number.MAX_SAFE_INTEGER) return value % multiple === 0;
+  return Math.abs(quotient - Math.round(quotient)) <= Math.max(1, Math.abs(quotient)) * MULTIPLE_TOLERANCE;
+}
+
+/** About 4,500 ulps: well above any division's rounding, well below a value anyone would type or mean. */
+const MULTIPLE_TOLERANCE = 1e-12;
 
 /** Decodes and re-validates an accept event against the registered schema, and mints the confirmation token. */
 export function acceptSubmission(request: AcceptRequest): AcceptResult {

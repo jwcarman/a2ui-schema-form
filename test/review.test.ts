@@ -189,3 +189,102 @@ describe("fitsA2uiRegex", () => {
     for (const pattern of ["*", "+", "^*", "a{1}{1}", "a*{2}", String.raw`\b+`, "a{2,1}"]) expect(fitsA2uiRegex(pattern), pattern).toBe(false);
   });
 });
+
+describe("the re-review's follow-ups", () => {
+  const submit = (schema: JsonSchema, submitted: unknown, binding = basicBinding) => checkSubmission({ form: form(schema), binding, submitted });
+  const text = (pattern: string): JsonSchema => ({ type: "object", properties: { a: { type: "string", pattern } } });
+
+  it("refuses a pattern too long or too big to match quickly", () => {
+    expect(problems(text("a".repeat(1001)))).toEqual([["invalidValue", "/properties/a/pattern"]]);
+    expect(problems(text(`^${"(\\p{L}{0,1000})".repeat(2)}$`))).toEqual([["invalidValue", "/properties/a/pattern"]]);
+    expect(problems(text("^[\\p{L} '-]{1,100}$"))).toEqual([]);
+  });
+
+  it("fails a pattern on text longer than the host matches", () => {
+    expect(submit(text("^a+$"), { a: "a".repeat(100_000) })).toMatchObject({ action: "accept" });
+    expect(submit(text("^a+$"), { a: "a".repeat(100_001) })).toMatchObject({ action: "invalid" });
+  });
+
+  it("checks each pattern of a schema with its own, not the first one compiled", () => {
+    const schema: JsonSchema = { type: "object", properties: { a: { type: "string", pattern: "^a$" }, b: { type: "string", pattern: "^b$" } } };
+    expect(submit(schema, { a: "a", b: "b" })).toMatchObject({ action: "accept" });
+    expect(submit(schema, { a: "a", b: "a" })).toMatchObject({ action: "invalid", errors: [{ pointer: "/b" }] });
+  });
+
+  it("allows only { const, title } in an option, both strings", () => {
+    for (const option of [{ const: "a", title: 5 }, { const: "a", pattern: "(" }, { const: "a", $ref: "http://x/y" }, { const: "a", not: {} }]) {
+      expect(problems({ type: "object", properties: { a: { type: "string", oneOf: [option] } } }), JSON.stringify(option)).toEqual([
+        ["unsupportedChoice", "/properties/a/oneOf"],
+      ]);
+    }
+  });
+
+  it("refuses a required name listed twice, or one an object without properties can't have", () => {
+    expect(problems({ type: "object", required: ["a", "a"], properties: { a: { type: "string" } } })).toEqual([["invalidValue", "/required"]]);
+    expect(problems({ type: "object", properties: { o: { type: "object", required: ["x"] } } })).toEqual([
+      ["requiredUnknownProperty", "/properties/o/required"],
+    ]);
+  });
+
+  it("allows floating-point noise in multipleOf, not values that aren't multiples", () => {
+    const multiple = (multipleOf: number, n: unknown) =>
+      submit({ type: "object", properties: { n: { type: "number", multipleOf } } }, { n }).action;
+    for (const [m, n] of [[0.1, "0.3"], [0.1, 0.1 + 0.2], [0.1, "1000.3"], [0.01, "123456.78"], [0.25, "7.75"], [1e-9, "0.000000003"]] as const) {
+      expect(multiple(m, n), `${n} of ${m}`).toBe("accept");
+    }
+    for (const [m, n] of [[1, "5.0000000001"], [1e6, "1000000.0005"], [0.01, "1e-12"], [0.1, "0.35"], [3, "1e20"], [1e-10, "1e308"]] as const) {
+      expect(multiple(m, n), `${n} of ${m}`).toBe("invalid");
+    }
+    expect(submit({ type: "object", properties: { n: { type: "number", multipleOf: 0.1 } } }, { n: "0.35" })).toMatchObject({
+      errors: [{ pointer: "/n", message: "must be multiple of 0.1" }],
+    });
+  });
+
+  it("shows a locked value exactly, quoting one whose spaces plain text would hide", () => {
+    const shown = (value: unknown, binding = basicBinding) => {
+      const rendered = renderForm(form({ type: "object", properties: { a: { type: "string", title: "A" } } }, { values: { a: value }, meta: { "/a": { locked: true } } }), binding);
+      const component = rendered.components.find((c) => c.id === (binding === basicBinding ? "a__value" : "a"));
+      return binding === basicBinding ? component?.text : component?.value;
+    };
+    expect(shown("line1\n\n   line2   \n")).toBe(String.raw`A: "line1\\n\\n   line2   \\n"`);
+    expect(shown("two  spaces", chakra)).toBe('"two  spaces"');
+    expect(shown("AU-12345678")).toBe("A: AU-12345678");
+  });
+
+  it("draws no horizontal rule for an untitled section", () => {
+    const rendered = renderForm(form({ type: "object", properties: { o: { type: "object", title: "", properties: { a: { type: "string" } } } } }), basicBinding);
+    expect(rendered.components.find((c) => c.id === "o__heading")?.text).toBe("");
+  });
+
+  it("leaves an optional object named with a # out when it is left empty", () => {
+    const schema: JsonSchema = {
+      type: "object",
+      properties: {
+        "a#b": {
+          type: "object",
+          required: ["inner", "must"],
+          properties: { inner: { type: "object", properties: { z: { type: "string" } } }, must: { type: "string" } },
+        },
+      },
+    };
+    expect(submit(schema, {})).toMatchObject({ action: "accept", content: {} });
+  });
+
+  it("keeps a readOnly target locked whatever is beside its $ref", () => {
+    const { schema } = checkElicitationSchema({
+      type: "object",
+      $defs: { s: { type: "string", readOnly: true } },
+      properties: { a: { $ref: "#/$defs/s", readOnly: false }, b: { $ref: "#/$defs/s" } },
+    });
+    expect(schema.properties).toMatchObject({ a: { readOnly: true }, b: { readOnly: true } });
+  });
+
+  it("refuses number text a double can't hold as written", () => {
+    const integer: JsonSchema = { type: "object", properties: { n: { type: "integer" } } };
+    expect(submit(integer, { n: "9007199254740993" })).toMatchObject({ action: "invalid" });
+    expect(submit(integer, { n: "9007199254740991" })).toMatchObject({ action: "accept", content: { n: 9007199254740991 } });
+    const number: JsonSchema = { type: "object", properties: { n: { type: "number" } } };
+    expect(submit(number, { n: "1e-400" })).toMatchObject({ action: "invalid" });
+    expect(submit(number, { n: "0.0e5" })).toMatchObject({ action: "accept", content: { n: 0 } });
+  });
+});

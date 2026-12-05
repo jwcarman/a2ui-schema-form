@@ -21,12 +21,19 @@ Found by a review of 0.1.0; upgrade if a schema, a renderer or an agent you don'
   `verifyConfirmation` returns false for one.
 - **A lock on a section locked nothing**: `meta: {"/payee": {locked: true}}` left every field inside editable, and
   what the user typed was accepted. A lock (or `readOnly`) on a section now locks every field in it, and a lock at a
-  pointer the schema has no field or section at throws instead of being ignored.
-
+  pointer the schema has no field or section at throws instead of being ignored. `readOnly: false` beside a `$ref`
+  no longer unlocks a `readOnly` target: true on either side wins.
 - **A schema's `pattern` could hang the host** (ReDoS): Ajv ran it with JavaScript's backtracking engine, so
   `^(a+)+$` against a few dozen characters never finished. Every pattern now runs on the host with RE2, in linear
-  time, through re2js (a pure-JavaScript port, so nothing native to build): a new runtime dependency. A pattern RE2
-  can't run (lookaround, backreferences) is refused as `invalidValue`.
+  time, through re2js (a pure-JavaScript port, so nothing native to build): a new runtime dependency. Linear in the
+  pattern's size too, so a pattern may be 1,000 characters and 3,000 RE2 instructions at most, and the host matches
+  at most 100,000 characters (longer text fails the pattern). A pattern RE2 can't run (lookaround, backreferences) or
+  past those caps is refused as `invalidValue`.
+- **A locked value could show other than it runs**: shown as plain text, `"line1\n\n   line2  "` read as
+  `line1 line2`, and the display is all the user approves of a locked value. A string whose spaces or line breaks
+  plain text would hide is now shown quoted, as JSON.
+- **Number text could run as a number nobody typed**: `9007199254740993` decoded to …992 and `1e-400` to 0. Text
+  a double can't hold as written is now refused, as other non-numbers are.
 - **Markdown blocks got through plain text**: a summary of `"Pay $5\n==="` showed as a heading, and lists, quotes,
   code blocks, tables and strikethrough rendered too. Text from a schema, a server or an agent is now put on one line
   (each line trimmed) before it is escaped, and `~` and a leading `-`, `+` or `1.` are escaped as well.
@@ -39,7 +46,10 @@ Found by a review of 0.1.0; upgrade if a schema, a renderer or an agent you don'
   - an `x-ui-order` that isn't a list of property names (`orderNotAList`; 0.1.0 ignored it);
   - a keyword's value of the wrong kind, such as `pattern: "("`, `required: "a"`, `minLength: "5"`, `multipleOf: 0` or
     `enum: []` (`invalidValue`; 0.1.0 rendered the form, then threw from Ajv when the user submitted);
-  - a `required` name with no property (`requiredUnknownProperty`; the form could never be submitted);
+  - a `required` name with no property, also on an object without `properties` (`requiredUnknownProperty`; the
+    form could never be submitted), or one listed twice (`invalidValue`; Ajv threw at submit);
+  - a `oneOf` or `anyOf` option with anything but a string `const` and `title` (`unsupportedChoice`; options never
+    pass through the schema's checks, so a `pattern` or `$ref` in one threw at submit);
   - a constraint beside a `$ref` that contradicts the target's (`refConflict`).
 - **Keywords beside a `$ref` apply**, as in 2020-12: 0.1.0 dropped them, so `{ $ref, maxLength: 3, readOnly: true }`
   became an editable string with no limit, and the host validated against a laxer schema than the tool's.
@@ -54,8 +64,12 @@ Found by a review of 0.1.0; upgrade if a schema, a renderer or an agent you don'
   `x-ui-order` lists twice is drawn once.
 - **A required object whose fields were all left empty can be submitted**: it is sent as `{}` instead of missing, which
   re-validation refused with nothing the user could fix. `SectionNode` gains `required`.
-- **A slider's `multipleOf: 0.1` accepts 0.3**: Ajv's `multipleOfPrecision` is 9, so floating-point division no longer
-  refuses 0.3, 0.6, 0.7 or the 0.30000000000000004 a slider sends.
+- **`multipleOf` accepts a decimal multiple and refuses the rest**: Ajv's exact binary check refused 0.3, 0.6 and 0.7
+  as multiples of 0.1, and the 0.30000000000000004 a slider sends. The host now allows floating-point noise, relative
+  to the value's size (1e-12), and nothing more: 5.0000000001 isn't a multiple of 1.
+- **An optional object whose name holds a `#` can be left empty**: it was taken for an `x-ui-group`. `SectionNode`
+  gains `group`.
+- **An untitled section draws no horizontal rule** in the basic binding (`****` is one in Markdown).
 - **`fitsA2uiRegex` refuses what isn't a pattern** (`*`, `+`, `a{2,1}`, `a*{2}`), which a renderer would throw on.
 
 ## [0.1.0] - 2026-12-04

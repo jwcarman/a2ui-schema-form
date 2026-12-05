@@ -25,7 +25,9 @@ Two more are left to the host by design:
 The host runs every `pattern` with RE2 (re2js, through Ajv's `code.regExp`), which matches in linear time: a schema's
 author can't hang the host with a pattern like `^(a+)+$` (ReDoS). RE2 has no lookaround or backreferences, so a
 schema that uses them is refused (`invalidValue`), and its `\s`, `\d` and `\w` are ASCII: `\s` doesn't match a
-non-breaking space, as JavaScript's does.
+non-breaking space, as JavaScript's does, and its `.` matches `\r`, as JavaScript's doesn't. Matching is linear in
+the pattern's size as well as the input's, so a pattern may be 1,000 characters and 3,000 RE2 instructions at most
+(`^.{0,1000}$` is about 2,000), and the host matches at most 100,000 characters: longer text fails the pattern.
 - **Locked values.** They're shown as literal text and kept out of the data model, so the client can't change them;
   the host puts the original back whatever arrives.
 

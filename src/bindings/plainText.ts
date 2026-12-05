@@ -28,3 +28,20 @@ export function plainText(text: string): string {
     .replace(/^[#+-]/, String.raw`\$&`)
     .replace(/^(\d+)([.)])/, String.raw`$1\$2`);
 }
+
+/**
+ * A locked value as the user should read it: a string as itself when what shows is what runs, or quoted as JSON when
+ * plain text would hide part of it (line breaks, leading, trailing or repeated spaces), and anything else as JSON. A
+ * locked value's display is all the user approves.
+ */
+export function literal(value: unknown, empty: string): string {
+  if (value === undefined || value === null) return empty;
+  if (typeof value !== "string") return JSON.stringify(value);
+  return /[\r\n\t]|^\s|\s$|\s\s/.test(value) ? JSON.stringify(value) : value;
+}
+
+/** Bold plain text, or nothing for none: `****` would be a horizontal rule. */
+export function bold(text: string): string {
+  const plain = plainText(text);
+  return plain === "" ? "" : `**${plain}**`;
+}

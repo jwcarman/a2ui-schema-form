@@ -74,8 +74,8 @@ function addRequiredObjects(nodes: FormNode[], payload: Record<string, unknown>)
     if (node.kind !== "section") continue;
     if (readPointer(payload, node.pointer) === undefined) {
       if (node.required) writePointer(payload, node.pointer, {});
-      // An x-ui-group (`#Where`) is no object of its own: its fields belong to the object around it.
-      else if (!node.pointer.includes("#")) continue;
+      // An x-ui-group is no object of its own: its fields belong to the object around it.
+      else if (!node.group) continue;
     }
     addRequiredObjects(node.children, payload);
   }

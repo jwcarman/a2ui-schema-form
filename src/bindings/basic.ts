@@ -1,7 +1,7 @@
 // The reference binding, for the A2UI v1.0 basic catalog. The basic catalog has no number input that holds a number
 // (TextField's "number" variant holds a string) and its ChoicePicker always holds a list, so those two fields are
 // encoded in the data model; decodePayload undoes it.
-import { plainText } from "./plainText.js";
+import { bold, literal, plainText } from "./plainText.js";
 import {
   ACCEPT_EVENT,
   CANCEL_EVENT,
@@ -60,13 +60,13 @@ export const basicBinding: Binding = {
       const text = ctx.add({
         id: ctx.id(node.pointer, "value"),
         component: "Text",
-        text: plainText(`${node.label}: ${display(node.value)}`),
+        text: plainText(`${node.label}: ${literal(node.value, "—")}`),
       });
       const row = ctx.add({ id: ctx.id(node.pointer), component: "Row", align: "center", children: [icon, text] });
       return withCaption(node, ctx, row);
     },
     section: (node, ctx) => {
-      const heading = ctx.add({ id: ctx.id(node.pointer, "heading"), component: "Text", text: `**${plainText(node.label)}**` });
+      const heading = ctx.add({ id: ctx.id(node.pointer, "heading"), component: "Text", text: bold(node.label) });
       const children = node.children.map((child) => ctx.render(child));
       const column = ctx.add({ id: ctx.id(node.pointer, "fields"), component: "Column", children: [heading, ...children] });
       return ctx.add({ id: ctx.id(node.pointer), component: "Card", child: column });
@@ -110,10 +110,20 @@ const NUMBER_AS_STRING: Encoding = {
     // Only a number as JSON writes it, and only a finite one: anything else ("abc", "0x10", "1e999") stays text, so
     // re-validation reports "must be number" instead of the tool getting NaN, Infinity or a number nobody typed.
     const number = new RegExp(NUMBER_PATTERN).test(value) ? Number(value) : Number.NaN;
-    return Number.isFinite(number) ? number : value;
+    return isFaithful(value, number) ? number : value;
   },
   schema: { type: "string" },
 };
+
+/**
+ * Whether `number` is what `text` says, as near as a double can: finite, a whole number only while it is exact
+ * (`9007199254740993` would run as …992), and zero only when the text is (`1e-400` would run as 0).
+ */
+function isFaithful(text: string, number: number): boolean {
+  if (!Number.isFinite(number)) return false;
+  if (/^-?\d+$/.test(text) && !Number.isSafeInteger(number)) return false;
+  return number !== 0 || !/[1-9]/.test(text.replace(/[eE].*/, ""));
+}
 
 // Text inputs start as "" (the basic catalog asks DateTimeInput for that), so an empty optional field passes its
 // length and regex checks; "" comes back as "not given".
@@ -241,11 +251,6 @@ function button(
 function statusLine(tree: FormTree): string {
   const { confirmed, toCheck, missing } = tree.status;
   return `${confirmed} confirmed · ${toCheck} to check · ${missing} missing`;
-}
-
-function display(value: unknown): string {
-  if (value === undefined || value === null) return "—";
-  return typeof value === "string" ? value : JSON.stringify(value);
 }
 
 /** The TextField variant for a text field: obscured when sensitive, else long or short. */

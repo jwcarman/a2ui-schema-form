@@ -79,7 +79,7 @@ class Walker {
       }
       let section = groups.get(group);
       if (section === undefined) {
-        section = { kind: "section", pointer: `${pointer}#${group}`, label: group, required: false, children: [] };
+        section = { kind: "section", pointer: `${pointer}#${group}`, label: group, required: false, group: true, children: [] };
         groups.set(group, section);
         nodes.push(section);
       }
@@ -94,7 +94,7 @@ class Walker {
     const meta = (Object.hasOwn(this.meta, pointer) ? this.meta[pointer] : undefined) ?? {};
     const locked = lockedAbove || meta.locked === true || schema.readOnly === true;
     if (schema.type === "object") {
-      return { kind: "section", pointer, label, required, children: this.object(schema, value, pointer, locked) };
+      return { kind: "section", pointer, label, required, group: false, children: this.object(schema, value, pointer, locked) };
     }
     const defaulted = value === undefined && schema.default !== undefined;
     const initial = defaulted ? schema.default : value;

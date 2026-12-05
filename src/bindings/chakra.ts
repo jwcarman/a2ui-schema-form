@@ -1,7 +1,7 @@
 // A binding for the a2ui-chakra catalog (github.com/jwcarman/a2ui-chakra). Its inputs hold the payload's own types
 // (NumberInput a number, RadioGroup and Select one string), so the only encodings left are for "not given": "" for
 // text and single choices, null for a number box. Provenance goes in each input's description, under the field.
-import { plainText } from "./plainText.js";
+import { literal, plainText } from "./plainText.js";
 import { ACCEPT_EVENT, CANCEL_EVENT, DECLINE_EVENT, PAYLOAD_PATH, type Binding, type BindingContext, type Encoding } from "../binding.js";
 import type { FieldNode, FormTree } from "../types.js";
 import { EMPTY_LIST_AS_MISSING, LIST, UNSET_AS_FALSE } from "./basic.js";
@@ -50,7 +50,7 @@ export function chakraBinding(catalogId: string): Binding {
           id: ctx.id(node.pointer),
           component: "TextField",
           label: node.label,
-          value: display(node.value),
+          value: literal(node.value, ""),
           disabled: true,
           ...describe(node),
         }),
@@ -140,11 +140,6 @@ function button(ctx: BindingContext, id: string, label: string, variant: string,
     variant,
     action: { event: { name: event, ...(context ? { context } : {}) } },
   });
-}
-
-function display(value: unknown): string {
-  if (value === undefined || value === null) return "";
-  return typeof value === "string" ? value : JSON.stringify(value);
 }
 
 /** The TextField type for a text field: obscured when sensitive, else by its variant. */

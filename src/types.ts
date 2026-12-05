@@ -109,6 +109,8 @@ export interface SectionNode {
   label: string;
   /** An object its parent requires: submitted as `{}` even when every field in it is left empty. False for an x-ui-group. */
   required: boolean;
+  /** An x-ui-group: no object of its own, only fields of the object around it shown together. */
+  group: boolean;
   children: FormNode[];
 }
 

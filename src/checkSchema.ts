@@ -53,7 +53,7 @@ const ANNOTATIONS = new Set(["title", "description", "default", "examples", "rea
  * on `pattern: "("` or `required: "a"` when the user submits, long after the form was shown.
  */
 const VALUES: Record<string, [test: (value: unknown) => boolean, expected: string]> = {
-  required: [isStrings, "a list of property names"],
+  required: [(value) => isStrings(value) && new Set(value).size === value.length, "a list of property names, each once"],
   minLength: [isCount, "a whole number, 0 or more"],
   maxLength: [isCount, "a whole number, 0 or more"],
   minItems: [isCount, "a whole number, 0 or more"],
@@ -61,7 +61,7 @@ const VALUES: Record<string, [test: (value: unknown) => boolean, expected: strin
   minimum: [Number.isFinite, "a number"],
   maximum: [Number.isFinite, "a number"],
   multipleOf: [(value) => Number.isFinite(value) && (value as number) > 0, "a number above 0"],
-  pattern: [isHostPattern, "a regular expression both RE2 and JavaScript run: no lookaround or backreferences"],
+  pattern: [isHostPattern, "a regular expression both RE2 and JavaScript run, of modest size: no lookaround or backreferences"],
   title: [isString, "a string"],
   description: [isString, "a string"],
   "x-ui-help": [isString, "a string"],
@@ -160,8 +160,8 @@ class Checker {
       }
       out.properties = properties;
       this.checkOrder(out, at);
-      this.checkRequired(out, at);
     }
+    this.checkRequired(out, at);
     if (isObject(out.items)) out.items = this.node(out.items, `${at}/items`, refs);
     if (out.type === "array") this.checkArray(out, at);
     return out;
@@ -193,7 +193,10 @@ class Checker {
   private merge(target: JsonSchema, siblings: JsonSchema, ref: string, at: string): JsonSchema {
     const merged: JsonSchema = { ...target };
     for (const [keyword, value] of Object.entries(siblings)) {
-      if (ANNOTATIONS.has(keyword) || keyword.startsWith("x-") || !Object.hasOwn(target, keyword)) {
+      if (keyword === "readOnly" || keyword === "writeOnly") {
+        // Both apply, so true on either side wins: readOnly: false beside a $ref can't unlock its target.
+        merged[keyword] = target[keyword] === true || value === true;
+      } else if (ANNOTATIONS.has(keyword) || keyword.startsWith("x-") || !Object.hasOwn(target, keyword)) {
         merged[keyword] = value;
       } else if (JSON.stringify(target[keyword]) !== JSON.stringify(value)) {
         this.report("refConflict", `${at}/${keyword}`, `"${keyword}" beside $ref differs from the one in "${ref}"; both would apply.`);
@@ -240,10 +243,10 @@ class Checker {
       this.report("unsupportedChoice", `${at}/enumNames`, "enumNames must be strings, one label for each enum value.");
     }
     if (schema.oneOf !== undefined && !isTitledConsts(schema.oneOf)) {
-      this.report("unsupportedChoice", `${at}/oneOf`, "oneOf is only a list of labelled options: { const, title }.");
+      this.report("unsupportedChoice", `${at}/oneOf`, "oneOf is only a list of labelled options: { const, title }, both strings.");
     }
     if (schema.anyOf !== undefined && !isTitledConsts(schema.anyOf)) {
-      this.report("unsupportedChoice", `${at}/anyOf`, "anyOf is only a list of labelled options: { const, title }.");
+      this.report("unsupportedChoice", `${at}/anyOf`, "anyOf is only a list of labelled options: { const, title }, both strings.");
     }
   }
 
@@ -261,7 +264,7 @@ class Checker {
 
   /** A required name with no property can never be given: the form could never be submitted. */
   private checkRequired(schema: JsonSchema, at: string): void {
-    const properties = schema.properties as Record<string, unknown>;
+    const properties = isObject(schema.properties) ? schema.properties : {};
     for (const name of (schema.required ?? []) as string[]) {
       if (!Object.hasOwn(properties, name)) {
         this.report("requiredUnknownProperty", `${at}/required`, `required names "${name}", which isn't a property.`);
@@ -285,8 +288,21 @@ class Checker {
   }
 }
 
+/**
+ * Options are `{ const, title? }` and nothing else: they never pass through the checks a schema does, so a
+ * `pattern` or `$ref` in one would reach Ajv unchecked and throw when the user submits.
+ */
 function isTitledConsts(value: unknown): boolean {
-  return Array.isArray(value) && value.every((option) => isObject(option) && typeof option.const === "string");
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (option) =>
+        isObject(option) &&
+        typeof option.const === "string" &&
+        (option.title === undefined || typeof option.title === "string") &&
+        Object.keys(option).every((key) => key === "const" || key === "title"),
+    )
+  );
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
