@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- **Two schema mistakes are now reported instead of passed over**, so a schema that rendered in 0.1.0 may be refused:
+  a property that is `true` or `false` rather than a schema (`notASchema`; 0.1.0 drew `true` as an unchecked text
+  box), and an `x-ui-order` that isn't a list of property names (`orderNotAList`; 0.1.0 ignored it).
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

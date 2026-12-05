@@ -101,6 +101,7 @@ being a JSON Pointer into the schema.
 | Code | |
 | --- | --- |
 | `notAnObject` | the root isn't an object with properties |
+| `notASchema` | a property that is `true`, `false` or anything else but a schema object |
 | `unsupportedKeyword` | a keyword outside the subset |
 | `unsupportedType` | a type outside string, number, integer, boolean, object, array; or an array that isn't of choices |
 | `unsupportedFormat` | a format other than `date`, `date-time`, `email`, `uri` |
@@ -110,6 +111,7 @@ being a JSON Pointer into the schema.
 | `recursiveRef` | a `$ref` that refers to itself |
 | `credentialInForm` | `writeOnly: true` or `format: password`: collect credentials with URL-mode elicitation |
 | `unknownWidget` | an `x-ui-widget` other than `textarea`, `radio`, `select` |
+| `orderNotAList` | an `x-ui-order` that isn't a list of property names |
 | `orderUnknownProperty` | `x-ui-order` names a property that doesn't exist |
 
 ### Types

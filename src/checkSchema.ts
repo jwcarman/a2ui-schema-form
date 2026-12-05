@@ -104,7 +104,12 @@ class Checker {
     if (isObject(out.properties)) {
       const properties: Record<string, JsonSchema> = {};
       for (const [name, property] of Object.entries(out.properties)) {
-        properties[name] = this.node(asSchema(property), `${at}/properties/${escape(name)}`, refs);
+        const where = `${at}/properties/${escape(name)}`;
+        if (!isObject(property)) {
+          // `true` allows any value and `false` none: neither says what field to draw.
+          this.report("notASchema", where, `Property "${name}" is ${JSON.stringify(property)}, not a schema: give it a type.`);
+        }
+        properties[name] = this.node(asSchema(property), where, refs);
       }
       out.properties = properties;
       this.checkOrder(out, at);
@@ -191,10 +196,14 @@ class Checker {
   private checkOrder(schema: JsonSchema, at: string): void {
     const order = schema["x-ui-order"];
     if (order === undefined) return;
+    if (!isStrings(order)) {
+      this.report("orderNotAList", `${at}/x-ui-order`, `x-ui-order must be a list of property names, not ${JSON.stringify(order)}.`);
+      return;
+    }
     const properties = schema.properties as Record<string, unknown>;
-    for (const name of Array.isArray(order) ? order : []) {
-      if (!(String(name) in properties)) {
-        this.report("orderUnknownProperty", `${at}/x-ui-order`, `x-ui-order names "${String(name)}", which isn't a property.`);
+    for (const name of order) {
+      if (!(name in properties)) {
+        this.report("orderUnknownProperty", `${at}/x-ui-order`, `x-ui-order names "${name}", which isn't a property.`);
       }
     }
   }

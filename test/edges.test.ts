@@ -131,6 +131,23 @@ describe("checkElicitationSchema", () => {
       ["unsupportedType", "/properties/b/items"],
     ]);
   });
+
+  it("refuses a property that is true or false instead of a schema", () => {
+    expect(codes({ a: true, b: false } as unknown as Record<string, JsonSchema>)).toEqual([
+      ["notASchema", "/properties/a"],
+      ["notASchema", "/properties/b"],
+    ]);
+  });
+
+  it("refuses an x-ui-order that isn't a list of names", () => {
+    for (const order of ["b,a", ["b", 1]]) {
+      const { problems } = checkElicitationSchema(
+        { type: "object", "x-ui-order": order, properties: { a: { type: "string" }, b: { type: "string" } } },
+        { problems: "collect" },
+      );
+      expect(problems.map((p) => [p.code, p.at])).toEqual([["orderNotAList", "/x-ui-order"]]);
+    }
+  });
 });
 
 describe("renderForm", () => {

@@ -23,6 +23,7 @@ export type Meta = Record<string, ValueMeta>;
 /** A problem found in an elicitation schema. */
 export type SchemaProblemCode =
   | "notAnObject"
+  | "notASchema"
   | "unsupportedKeyword"
   | "unsupportedType"
   | "unsupportedFormat"
@@ -32,6 +33,7 @@ export type SchemaProblemCode =
   | "recursiveRef"
   | "credentialInForm"
   | "unknownWidget"
+  | "orderNotAList"
   | "orderUnknownProperty";
 
 export interface SchemaProblem {
