@@ -1,3 +1,5 @@
+<img src="https://jwcarman.github.io/a2ui-schema-form/assets/favicon.svg" alt="" width="64" height="64" align="right">
+
 # a2ui-schema-form
 
 [![Docs](https://img.shields.io/badge/docs-jwcarman.github.io-3a4bc7)](https://jwcarman.github.io/a2ui-schema-form/)
