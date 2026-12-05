@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
 ### Security
 
 - **A locked `x-ui-sensitive` value was sent to the client in the clear**, in the component that shows it. Both
