@@ -5,6 +5,7 @@ import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.
 import addFormats from "ajv-formats";
 import type { Binding } from "./binding.js";
 import { checkElicitationSchema } from "./checkSchema.js";
+import { re2 } from "./pattern.js";
 import { buildFormTree, type FormRequest } from "./formTree.js";
 import { decodePayload, fields, readPointer, writePointer } from "./render.js";
 import type { FieldNode } from "./types.js";
@@ -59,7 +60,8 @@ export type AcceptResult =
 
 // strict is off for the x-ui- keywords; strictNumbers stays on, so NaN and Infinity are never numbers.
 // multipleOfPrecision: 0.3 is a multiple of 0.1, and so is the 0.30000000000000004 a slider sends.
-const ajv = new Ajv2020({ strict: false, strictNumbers: true, allErrors: true, multipleOfPrecision: 9 });
+// code.regExp: every pattern runs in RE2's linear time, so a hostile one can't hang the host (ReDoS).
+const ajv = new Ajv2020({ strict: false, strictNumbers: true, allErrors: true, multipleOfPrecision: 9, code: { regExp: re2 } });
 (addFormats as unknown as (ajv: Ajv2020) => void)(ajv);
 
 /** Decodes and re-validates an accept event against the registered schema, and mints the confirmation token. */

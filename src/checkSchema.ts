@@ -1,6 +1,7 @@
 // Checks that a JSON Schema (an MCP tool's inputSchema, say) is inside the subset this library renders, and inlines
 // its local `$ref`s. MCP 2026-07-28 lets a tool's inputSchema use any 2020-12 keyword, so many real schemas fall
 // outside the subset: every such keyword is reported, never guessed at.
+import { isHostPattern } from "./pattern.js";
 import { ElicitationSchemaError, type JsonSchema, type SchemaProblem } from "./types.js";
 
 const KEYWORDS = new Set([
@@ -60,7 +61,7 @@ const VALUES: Record<string, [test: (value: unknown) => boolean, expected: strin
   minimum: [Number.isFinite, "a number"],
   maximum: [Number.isFinite, "a number"],
   multipleOf: [(value) => Number.isFinite(value) && (value as number) > 0, "a number above 0"],
-  pattern: [compiles, "a regular expression (Unicode mode, as Ajv runs it)"],
+  pattern: [isHostPattern, "a regular expression both RE2 and JavaScript run: no lookaround or backreferences"],
   title: [isString, "a string"],
   description: [isString, "a string"],
   "x-ui-help": [isString, "a string"],
@@ -310,16 +311,6 @@ function isBoolean(value: unknown): value is boolean {
 
 function isCount(value: unknown): boolean {
   return Number.isInteger(value) && (value as number) >= 0;
-}
-
-function compiles(value: unknown): boolean {
-  if (typeof value !== "string") return false;
-  try {
-    new RegExp(value, "u");
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function isStrings(value: unknown): value is string[] {

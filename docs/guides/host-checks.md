@@ -21,6 +21,11 @@ Two more are left to the host by design:
   rejects patterns that could backtrack badly; a renderer throws on one, which would break the form. A binding sends a
   schema `pattern` to the client only when it's surely inside the subset (no groups, alternation, lookaround or
   backreferences, and at most one variable quantifier). Anything else is checked only on the host.
+
+The host runs every `pattern` with RE2 (re2js, through Ajv's `code.regExp`), which matches in linear time: a schema's
+author can't hang the host with a pattern like `^(a+)+$` (ReDoS). RE2 has no lookaround or backreferences, so a
+schema that uses them is refused (`invalidValue`), and its `\s`, `\d` and `\w` are ASCII: `\s` doesn't match a
+non-breaking space, as JavaScript's does.
 - **Locked values.** They're shown as literal text and kept out of the data model, so the client can't change them;
   the host puts the original back whatever arrives.
 

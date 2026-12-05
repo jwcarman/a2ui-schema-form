@@ -6,7 +6,8 @@
 npm install @jwcarman/a2ui-schema-form
 ```
 
-Node 22 or later. The library's runtime dependencies are Ajv and ajv-formats; it imports `createHmac` and
+Node 22 or later. The library's runtime dependencies are Ajv, ajv-formats and re2js (a pure-JavaScript RE2, for
+schema patterns); it imports `createHmac` and
 `timingSafeEqual` from `node:crypto`, which a host outside Node can supply (the live demo aliases them to
 `@noble/hashes`).
 

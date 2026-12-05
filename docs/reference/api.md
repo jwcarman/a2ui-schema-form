@@ -103,7 +103,7 @@ being a JSON Pointer into the schema.
 | `notAnObject` | the root isn't an object with properties |
 | `reservedName` | a property named `__proto__`, which JavaScript objects treat specially |
 | `notASchema` | a property that is `true`, `false` or anything else but a schema object |
-| `invalidValue` | a keyword's value of the wrong kind: `pattern: "("`, `required: "a"`, `minLength: "5"`, `multipleOf: 0`, `enum: []` |
+| `invalidValue` | a keyword's value of the wrong kind: `pattern: "("` or one with lookaround or backreferences (the host runs patterns with RE2), `required: "a"`, `minLength: "5"`, `multipleOf: 0`, `enum: []` |
 | `unsupportedKeyword` | a keyword outside the subset |
 | `unsupportedType` | a type outside string, number, integer, boolean, object, array; or an array that isn't of choices |
 | `unsupportedFormat` | a format other than `date`, `date-time`, `email`, `uri` |

@@ -23,6 +23,10 @@ Found by a review of 0.1.0; upgrade if a schema, a renderer or an agent you don'
   what the user typed was accepted. A lock (or `readOnly`) on a section now locks every field in it, and a lock at a
   pointer the schema has no field or section at throws instead of being ignored.
 
+- **A schema's `pattern` could hang the host** (ReDoS): Ajv ran it with JavaScript's backtracking engine, so
+  `^(a+)+$` against a few dozen characters never finished. Every pattern now runs on the host with RE2, in linear
+  time, through re2js (a pure-JavaScript port, so nothing native to build): a new runtime dependency. A pattern RE2
+  can't run (lookaround, backreferences) is refused as `invalidValue`.
 - **Markdown blocks got through plain text**: a summary of `"Pay $5\n==="` showed as a heading, and lists, quotes,
   code blocks, tables and strikethrough rendered too. Text from a schema, a server or an agent is now put on one line
   (each line trimmed) before it is escaped, and `~` and a leading `-`, `+` or `1.` are escaped as well.

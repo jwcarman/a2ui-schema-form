@@ -136,3 +136,29 @@ describe("a lock pins everything under it", () => {
     expect(() => buildFormTree(form(payee, { meta: { "/nope": { source: "inferred" } } }))).not.toThrow();
   });
 });
+
+describe("a schema's pattern can't hang the host", () => {
+  const schema = (pattern: string): JsonSchema => ({ type: "object", properties: { code: { type: "string", pattern } }, required: ["code"] });
+
+  it("runs in linear time, even when JavaScript's engine would backtrack for years", () => {
+    // JavaScript takes about 2^n steps here: 40 characters is beyond any request timeout.
+    const started = performance.now();
+    const result = checkSubmission({ form: form(schema("^(a+)+$")), binding: basicBinding, submitted: { code: `${"a".repeat(40)}!` } });
+    expect(performance.now() - started).toBeLessThan(500);
+    expect(result).toMatchObject({ action: "invalid", errors: [{ pointer: "/code", message: 'must match pattern "^(a+)+$"' }] });
+  });
+
+  it("still checks an ordinary pattern, named groups and Unicode classes included", () => {
+    const submit = (pattern: string, code: string) => checkSubmission({ form: form(schema(pattern)), binding: basicBinding, submitted: { code } }).action;
+    expect(submit("^[A-Z]{2}-\\d+$", "AU-123")).toBe("accept");
+    expect(submit("^[A-Z]{2}-\\d+$", "au-123")).toBe("invalid");
+    expect(submit("^(?<year>\\d{4})$", "2026")).toBe("accept");
+    expect(submit("^\\p{L}+$", "名前")).toBe("accept");
+  });
+
+  it("refuses lookaround and backreferences, which RE2 can't run", () => {
+    for (const pattern of ["^(?=.*\\d).+$", "(?<!x)y", "(a)\\1"]) {
+      expect(checkElicitationSchema(schema(pattern), { problems: "collect" }).problems.map((p) => p.code), pattern).toEqual(["invalidValue"]);
+    }
+  });
+});
