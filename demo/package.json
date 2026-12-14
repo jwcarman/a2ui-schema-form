@@ -16,7 +16,7 @@
     "@a2ui/web_core": "^0.17.0",
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
-    "@jwcarman/a2ui-chakra": "0.2.0",
+    "@jwcarman/a2ui-chakra": "0.6.0",
     "@language-lit/material3-expressive": "^1.2.2",
     "@language-lit/material3-expressive-a2ui": "^0.3.0",
     "@modelcontextprotocol/client": "^2.4.0",
