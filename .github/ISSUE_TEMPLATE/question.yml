@@ -8,7 +8,7 @@ body:
         Have a question? We're here to help!
 
         Before asking, please check:
-        - [Documentation](https://jwcarman.github.io/a2ui-schema-form/)
+        - [Documentation](https://jwcarman.org/a2ui-schema-form/)
         - [Existing issues](https://github.com/jwcarman/a2ui-schema-form/issues)
 
   - type: textarea
