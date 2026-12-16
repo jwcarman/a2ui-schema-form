@@ -12,7 +12,7 @@ cd demo && npm run e2e && npm run e2e:pages   # every showcase in every kit, in 
 ## The round-trip test
 
 `test/roundtrip.test.ts` renders a form and runs the surface back through
-[a2ui-surface-schema](https://jwcarman.github.io/a2ui-surface-schema/), which reads a surface and its catalog and
+[a2ui-surface-schema](https://jwcarman.org/a2ui-surface-schema/), which reads a surface and its catalog and
 says, as JSON Schema, what the surface holds and what it submits. That's compared with the schema the form was
 rendered from:
 

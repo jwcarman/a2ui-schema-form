@@ -20,7 +20,7 @@ example:
 - A sensitive value that reaches the component list or data model
 - A schema or input that hangs or crashes the host (ReDoS, prototype pollution)
 
-The [host checks guide](https://jwcarman.github.io/a2ui-schema-form/guides/host-checks/) says what the library
+The [host checks guide](https://jwcarman.org/a2ui-schema-form/guides/host-checks/) says what the library
 guarantees and what is left to the host.
 
 ## Reporting a Vulnerability

@@ -72,7 +72,7 @@ catalog, and a binding knows no JSON Schema. [Bindings](guides/bindings.md)
 ## Checked both ways
 
 Every rendered surface is run back through
-[a2ui-surface-schema](https://jwcarman.github.io/a2ui-surface-schema/) to prove it holds every field in the right type
+[a2ui-surface-schema](https://jwcarman.org/a2ui-surface-schema/) to prove it holds every field in the right type
 and invents no constraint. Property tests over the whole elicitation subset, with A2UI's own validators on the client
 side, prove the client never blocks an answer the host accepts. [Testing](guides/testing.md)
 

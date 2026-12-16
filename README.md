@@ -1,14 +1,14 @@
 <p align="center">
-  <a href="https://jwcarman.github.io/a2ui-schema-form/">
-    <img src="https://jwcarman.github.io/a2ui-schema-form/assets/favicon.svg" alt="a2ui-schema-form logo" width="160">
+  <a href="https://jwcarman.org/a2ui-schema-form/">
+    <img src="https://jwcarman.org/a2ui-schema-form/assets/favicon.svg" alt="a2ui-schema-form logo" width="160">
   </a>
 </p>
 
 # a2ui-schema-form
 
 [![npm](https://img.shields.io/npm/v/@jwcarman/a2ui-schema-form)](https://www.npmjs.com/package/@jwcarman/a2ui-schema-form)
-[![Docs](https://img.shields.io/badge/docs-jwcarman.github.io-3a4bc7)](https://jwcarman.github.io/a2ui-schema-form/)
-[![Live demo](https://img.shields.io/badge/live-demo-3a4bc7)](https://jwcarman.github.io/a2ui-schema-form/demo/)
+[![Docs](https://img.shields.io/badge/docs-jwcarman.org-3a4bc7)](https://jwcarman.org/a2ui-schema-form/)
+[![Live demo](https://img.shields.io/badge/live-demo-3a4bc7)](https://jwcarman.org/a2ui-schema-form/demo/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 [![CI](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/ci.yml/badge.svg)](https://github.com/jwcarman/a2ui-schema-form/actions/workflows/ci.yml)
@@ -25,8 +25,8 @@
 Render a JSON Schema (an MCP tool's `inputSchema`) as an A2UI confirmation form, and check what comes back.
 Targets MCP 2026-07-28 and A2UI v1.0.
 
-**[Documentation](https://jwcarman.github.io/a2ui-schema-form/)** ·
-**[Live demo](https://jwcarman.github.io/a2ui-schema-form/demo/)**
+**[Documentation](https://jwcarman.org/a2ui-schema-form/)** ·
+**[Live demo](https://jwcarman.org/a2ui-schema-form/demo/)**
 
 The agent never writes UI. It sends data (`values`, plus `meta` saying where each value came from); this library
 picks every component from a catalog, deterministically.
@@ -46,11 +46,11 @@ if (result.action === "accept") {
 ```
 
 MCP form-mode elicitation has its own entry, `@jwcarman/a2ui-schema-form/mcp` (`elicitationForm`,
-`elicitationResult`). See the [docs](https://jwcarman.github.io/a2ui-schema-form/) for the guides and the API.
+`elicitationResult`). See the [docs](https://jwcarman.org/a2ui-schema-form/) for the guides and the API.
 
 ## Demo
 
-The [live demo](https://jwcarman.github.io/a2ui-schema-form/demo/) runs entirely in the page. To run it locally,
+The [live demo](https://jwcarman.org/a2ui-schema-form/demo/) runs entirely in the page. To run it locally,
 with the [Everything reference server](https://www.npmjs.com/package/@modelcontextprotocol/server-everything) over
 stdio as well:
 
