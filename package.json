@@ -59,9 +59,9 @@
     "re2js": "^2.10.0"
   },
   "devDependencies": {
-    "@a2ui/web_core": "^0.17.0",
+    "@a2ui/web_core": "^0.18.0",
     "@eslint/js": "^10.0.1",
-    "@jwcarman/a2ui-surface-schema": "^0.1.0",
+    "@jwcarman/a2ui-surface-schema": "^0.4.0",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^5.1.2",
