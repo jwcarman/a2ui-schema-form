@@ -1,0 +1,17 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/jwcarman/a2ui-schema-form",
+  "public_key": "pk_teuqTJ1f9Z3tSlPtgF1K9",
+  "projectTitle": "a2ui-schema-form (a JSON Schema as an A2UI confirmation form)",
+  "description": "a2ui-schema-form (@jwcarman/a2ui-schema-form on npm) renders a JSON Schema, such as an MCP tool's inputSchema, as an A2UI v1.0 confirmation form, and checks what comes back: it validates the answer, restores locked values and mints a token that proves the user approved exactly this payload. It also renders MCP 2026-07-28 form-mode elicitation.",
+  "folders": ["docs"],
+  "excludeFolders": ["docs/stylesheets", "docs/assets"],
+  "rules": [
+    "Install @jwcarman/a2ui-schema-form (ESM, Node 22 or later). Build the UI with renderForm(form, basicBinding), or chakraBinding for a2ui-chakra's catalog; send its components and dataModel. Never have the agent write the form's components.",
+    "On the accept event, call acceptSubmission on the host with the form you kept, never one from the client. Right before the tool runs, call verifyConfirmation with the same secret, action id and payload.",
+    "A token does not expire and can be used again. Where running twice matters, put an id for this one confirmation into the action id, and record each token when it is spent.",
+    "Say what is known about a value in meta, keyed by JSON Pointer, not in the schema: source, confidence, locked, note. Check result.unreviewed for guesses the user approved without changing them.",
+    "Arrays of objects are not rendered. A schema outside the supported subset makes renderForm throw an ElicitationSchemaError that lists every problem.",
+    "For MCP elicitation, use elicitationForm and elicitationResult from @jwcarman/a2ui-schema-form/mcp. They take form mode only: for URL mode, open the URL."
+  ]
+}
